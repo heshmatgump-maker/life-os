@@ -109,6 +109,23 @@ def tick(d: date, habit_id: str, minutes: int | None = None, done: bool = True, 
     return log
 
 
+def session(d: date, habit_id: str, minutes: int, start: str | None = None, mood: str | None = None,
+            note: str | None = None, book: str | None = None) -> dict:
+    """Log one timed session (timer in the app): adds minutes and keeps the session with its note."""
+    log = tick(d, habit_id, minutes=minutes, book=book)
+    entry = log["habits"][habit_id]
+    s = {"start": start, "minutes": minutes}
+    if mood:
+        s["mood"] = mood
+    if note:
+        s["note"] = note
+    if book:
+        s["book"] = book
+    entry.setdefault("sessions", []).append(s)
+    store.save_log(log)
+    return log
+
+
 def untick(d: date, habit_id: str) -> dict:
     log = store.load_log(d)
     (log.get("habits") or {}).pop(habit_id, None)

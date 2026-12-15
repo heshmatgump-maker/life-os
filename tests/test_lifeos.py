@@ -104,3 +104,15 @@ def test_briefs(lifeos):
     from lifeos import brief
     assert "Core 5" in brief.morning(date(2026, 12, 20))
     assert "3-2-1" in brief.evening(date(2026, 12, 20))
+
+
+def test_timer_session_adds_minutes_and_note(lifeos):
+    from datetime import date
+    from lifeos import ingest, review, store
+    d = date(2026, 12, 14)
+    ingest.session(d, "meditation", 10, start="06:10", mood="calm", note="busy mind, came back to breath")
+    ingest.session(d, "meditation", 5, start="21:00")
+    e = store.load_log(d)["habits"]["meditation"]
+    assert e["minutes"] == 15 and len(e["sessions"]) == 2
+    md = review.render_markdown(review.week_stats(store.week_start(d)))
+    assert "came back to breath" in md

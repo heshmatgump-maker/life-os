@@ -65,6 +65,14 @@ def week_stats(start: date) -> dict:
     reflections = sum(1 for lg in logs if (lg.get("reflection") or {}).get("morning")
                       or (lg.get("reflection") or {}).get("evening"))
 
+    session_notes = []
+    for lg in logs:
+        for hid, e in (lg.get("habits") or {}).items():
+            for ss in e.get("sessions") or []:
+                if ss.get("note") or ss.get("mood"):
+                    session_notes.append({"date": lg["date"], "habit": hid, "minutes": ss.get("minutes"),
+                                          "mood": ss.get("mood"), "note": ss.get("note")})
+
     return {
         "week_start": start.isoformat(),
         "wake_target": plan.get("wake_target") or store.profile().get("sleep", {}).get("wake_target"),
@@ -91,6 +99,7 @@ def week_stats(start: date) -> dict:
         "reading_min": reading_min,
         "listening_min": listening_min,
         "reflection_days": reflections,
+        "session_notes": session_notes,
         "milestones": plan.get("milestones", []),
     }
 
@@ -143,6 +152,12 @@ def render_markdown(s: dict) -> str:
               f"- {dt['days_logged']} days logged; avg {dt['avg_kcal'] or '-'} kcal, {dt['avg_protein_g'] or '-'} g protein", ""]
     lines += ["## Learning and reflection", "",
               f"- Reading {s['reading_min']} min, listening {s['listening_min']} min, reflections on {s['reflection_days']} days", ""]
+    if s.get("session_notes"):
+        lines += ["Session notes:", ""]
+        for n in s["session_notes"]:
+            bits = ", ".join(x for x in (n.get("mood"), n.get("note")) if x)
+            lines.append(f"- {n['date'][5:]} {n['habit']} {n['minutes']} min: {bits}")
+        lines.append("")
     if s["milestones"]:
         lines += ["## Milestones in view", ""]
         for m in s["milestones"]:

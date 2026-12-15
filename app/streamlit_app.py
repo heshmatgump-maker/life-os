@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from lifeos import habits, ingest, plan as planmod, review, store  # noqa: E402
+sys.path.insert(0, str(ROOT / "app"))
+from timer import session_timer  # noqa: E402
 
 st.set_page_config(page_title="Life OS", page_icon="✓", layout="centered")
 
@@ -69,6 +71,8 @@ def sync_push(msg: str) -> None:
 
 
 sync_pull()
+if "toast" in st.session_state:
+    st.toast(st.session_state.pop("toast"))
 
 # ---- header -----------------------------------------------------------------
 d = st.date_input("Day", value=store.today(), max_value=store.today())
@@ -83,7 +87,43 @@ day = (plan.get("days") or {}).get(store.day_key(d), {})
 st.markdown(f"### {d.strftime('%A %d %b')}")
 st.caption(f"{day.get('train', '')} · work: {day.get('work', '-')} · wake {plan.get('wake_target')} · bed {plan.get('bed_by')}")
 
-tab_today, tab_reflect, tab_week, tab_books, tab_goals = st.tabs(["Today", "Reflect", "Week", "Books", "Goals"])
+tab_today, tab_timer, tab_reflect, tab_week, tab_books, tab_goals = st.tabs(
+    ["Today", "Timer", "Reflect", "Week", "Books", "Goals"])
+
+# ---- quick thought (pinned at the bottom of every tab) ----------------------
+thought = st.chat_input("Jot a thought or feeling…")
+if thought:
+    from datetime import datetime
+    now = datetime.now(store.TZ)
+    ingest.reflect(now.date(), "checkpoint", {"time": now.strftime("%H:%M"), "feel": thought})
+    sync_push(f"note {now.date()}")
+    st.toast("Noted ✓")
+
+# ---- timer ------------------------------------------------------------------
+with tab_timer:
+    from datetime import datetime
+    all_books = store.books()
+    read_book = next((b["title"] for b in all_books if b.get("status") == "reading"), None)
+    listen_book = next((b["title"] for b in all_books if b.get("status") == "listening"), None)
+    tlog = store.load_log(store.today())
+    today_min = {h: habits.habit_value(tlog, h).get("minutes") or 0 for h in ("meditation", "reading", "listening")}
+    done_session = session_timer(today_min, read_book, listen_book)
+    if done_session and done_session.get("minutes"):
+        started = datetime.fromtimestamp(done_session["start"] / 1000, store.TZ)
+        hid = done_session["habit"]
+        book = read_book if hid == "reading" else listen_book if hid == "listening" else None
+        note = (done_session.get("note") or "").strip() or None
+        ingest.session(started.date(), hid, int(done_session["minutes"]), start=started.strftime("%H:%M"),
+                       mood=done_session.get("mood"), note=note, book=book)
+        if note and book:
+            for b in all_books:
+                if b["title"] == book:
+                    b.setdefault("notes", []).append(note)
+            store.save_books(all_books)
+        sync_push(f"{hid} session {done_session['minutes']} min {started.date()}")
+        st.session_state.toast = f"{done_session['minutes']} min saved ✓"
+        st.rerun()
+    st.caption("Bells play through your phone speaker, so turn the volume up. The screen stays on while the timer runs.")
 
 # ---- today ------------------------------------------------------------------
 with tab_today:
