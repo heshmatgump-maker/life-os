@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01",
+  "sleep": {
+    "bed": "22:45",
+    "wake": "08:24",
+    "asleep_min": 503,
+    "score": 76,
+    "source": "coros"
+  },
+  "activities": [],
+  "diet": {
+    "kcal": 2242,
+    "protein_g": 159,
+    "source": "fuel"
+  },
+  "habits": {},
+  "reflection": {
+    "morning": null,
+    "evening": null,
+    "checkpoints": []
+  },
+  "rest_day": false
+}

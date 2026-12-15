@@ -1,0 +1,98 @@
+# 2027 plan. DRAFT built from the Nov 2025 year plan and the 2026 month plans.
+# Every date is a proposal: confirm or change at the Saturday review (19 Dec 2026).
+# Structure: vision -> goals (with KPI) -> quarterly milestones -> monthly milestones.
+# Milestone status: todo | doing | done | dropped. `due` is the last day it counts.
+status: draft
+vision: >
+  CFO in an organized, calm, innovative company where risks are calculated, with long
+  uninterrupted vacations, civilized communication and international work. A quiet life
+  filled with joy, freedom, compassion and love; present, healthy, fit, and learning.
+
+goals:
+  - id: body
+    area: Health
+    title: "Reach 72 kg, lean and strong"
+    why: "Perform in triathlon, protect gut health (UC), feel light and sharp"
+    kpi: {metric: weight_kg, start: 88, target: 72}
+    milestones:
+      - {id: body-q1, due: 2027-03-31, title: "83 kg, diet logged 6/7 days every week", status: todo}
+      - {id: body-q2, due: 2027-06-30, title: "79 kg", status: todo}
+      - {id: body-q3, due: 2027-09-30, title: "75 kg", status: todo}
+      - {id: body-q4, due: 2027-12-31, title: "72 kg", status: todo}
+    monthly:
+      - {id: body-jan, due: 2027-01-31, title: "86.5 kg; body composition scan (Mbody) done", status: todo}
+      - {id: body-feb, due: 2027-02-28, title: "84.5 kg", status: todo}
+      - {id: body-mar, due: 2027-03-31, title: "83 kg", status: todo}
+
+  - id: endurance
+    area: Sport
+    title: "Half marathon under 1:50, and one marathon"
+    why: "Triathlon is my anchor: community, grit, mental health"
+    kpi: {metric: hm_time, target: "1:49:59"}
+    milestones:
+      - {id: end-q1, due: 2027-03-31, title: "Pick HM and marathon races, build 12-week block", status: todo}
+      - {id: end-q2, due: 2027-06-30, title: "HM sub 1:50", status: todo}
+      - {id: end-q4, due: 2027-12-31, title: "Finish a marathon", status: todo}
+    monthly:
+      - {id: end-jan, due: 2027-01-31, title: "6 sessions/week for 4 weeks, foot pain free", status: todo}
+
+  - id: cma
+    area: Career
+    title: "Pass CMA Part 1 and Part 2"
+    why: "Credentials and depth to step into CFO"
+    kpi: {metric: cma_parts_passed, target: 2}
+    milestones:
+      - {id: cma-q1, due: 2027-03-31, title: "Part 1 sections A to C done with quizzes; exam booked", status: todo}
+      - {id: cma-q2, due: 2027-06-30, title: "Sit CMA Part 1", status: todo}
+      - {id: cma-q4, due: 2027-12-31, title: "Sit CMA Part 2", status: todo}
+    monthly:
+      - {id: cma-jan, due: 2027-01-31, title: "Section A finished + 300 quiz questions", status: todo}
+      - {id: cma-feb, due: 2027-02-28, title: "Section B finished", status: todo}
+      - {id: cma-mar, due: 2027-03-31, title: "Section C finished, exam date booked", status: todo}
+
+  - id: data_ai
+    area: Career
+    title: "Power BI certified; AI-automated finance reporting"
+    why: "Already my biggest source of achievement at work"
+    kpi: {metric: certs, target: "PL-300"}
+    milestones:
+      - {id: ai-q1, due: 2027-03-31, title: "Pass PL-300 (Power BI)", status: todo}
+      - {id: ai-q2, due: 2027-06-30, title: "Monthly reporting pack fully automated", status: todo}
+      - {id: cpt-q3, due: 2027-09-30, title: "CPT treasury certificate", status: todo}
+
+  - id: english
+    area: Learning
+    title: "Fluent academic English, speaking and writing"
+    why: "Confidence, relationships, international work"
+    kpi: {metric: grammar_units, target: "Grammar in Use + Advanced Grammar"}
+    milestones:
+      - {id: eng-q1, due: 2027-03-31, title: "Finish English Grammar in Use", status: todo}
+      - {id: eng-q3, due: 2027-09-30, title: "Finish Advanced Grammar in Use", status: todo}
+      - {id: eng-q4, due: 2027-12-31, title: "Write one 800-word article a month (Q4)", status: todo}
+
+  - id: italian
+    area: Learning
+    title: "Conversational Italian (B1)"
+    why: "Prove my brain can learn anything"
+    milestones:
+      - {id: ita-q2, due: 2027-06-30, title: "Finish Next Steps in Italian", status: todo}
+      - {id: ita-q4, due: 2027-12-31, title: "30-minute conversation with a tutor", status: todo}
+
+  - id: mind
+    area: Mind
+    title: "Calm, present, aligned with my values"
+    why: "The ground everything else stands on"
+    kpi: {metric: meditation_days_per_week, target: 6}
+    milestones:
+      - {id: mind-q1, due: 2027-03-31, title: "Meditation 6+ days/week for 10 of 13 weeks", status: todo}
+
+  - id: home
+    area: Life
+    title: "Finish the apartment"
+    milestones:
+      - {id: home-q1, due: 2027-03-31, title: "Timeline and budget agreed", status: todo}
+
+  - id: reading
+    area: Learning
+    title: "Read and listen with notes, 2 books a month"
+    kpi: {metric: books_finished, target: 24}

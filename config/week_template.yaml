@@ -1,0 +1,11 @@
+# Default week shape. The weekly plan copies this, then adds focus habits and
+# milestone tasks. Edit freely; Saturday review can propose changes.
+# Sessions reflect recent Strava history (Dec 2026): morning swims, PowerRide cycling,
+# team runs, evening strength.
+sun: {train: "Swim 07:15", work: office, note: "Start the week from the office"}
+mon: {train: "PowerRide cycling (early)", work: office}
+tue: {train: "Run with team (track, early)", work: outside, note: "Vasco / Malaz"}
+wed: {train: "Swim 07:15 + strength evening", work: office}
+thu: {train: "PowerRide cycling (early) + run", work: outside}
+fri: {train: "Long ride or long run with friends", work: off}
+sat: {train: "Strength or rest", work: off, note: "Meal prep, clothes and bags for 5 days, room reset, weekly review 19:00"}

@@ -1,0 +1,102 @@
+{
+ "kind": "activities",
+ "source": "strava",
+ "items": [
+  {
+   "id": "21161477843",
+   "date": "2026-11-29",
+   "start": "07:16",
+   "sport": "Swim",
+   "minutes": 32,
+   "distance_km": 1.1
+  },
+  {
+   "id": "21173004142",
+   "date": "2026-11-30",
+   "start": "06:15",
+   "sport": "Ride",
+   "minutes": 54,
+   "distance_km": 23.0
+  },
+  {
+   "id": "21172951131",
+   "date": "2026-11-30",
+   "start": "06:16",
+   "sport": "Ride",
+   "minutes": 54,
+   "distance_km": null
+  },
+  {
+   "id": "21179484757",
+   "date": "2026-11-30",
+   "start": "18:48",
+   "sport": "WeightTraining",
+   "minutes": 83,
+   "distance_km": null
+  },
+  {
+   "id": "21205144265",
+   "date": "2026-12-02",
+   "start": "19:22",
+   "sport": "WeightTraining",
+   "minutes": 62,
+   "distance_km": null
+  },
+  {
+   "id": "21210510007",
+   "date": "2026-12-03",
+   "start": "07:19",
+   "sport": "Swim",
+   "minutes": 38,
+   "distance_km": 1.4
+  },
+  {
+   "id": "21228982380",
+   "date": "2026-12-04",
+   "start": "19:01",
+   "sport": "WeightTraining",
+   "minutes": 99,
+   "distance_km": null
+  },
+  {
+   "id": "21240886533",
+   "date": "2026-12-05",
+   "start": "18:33",
+   "sport": "WeightTraining",
+   "minutes": 85,
+   "distance_km": null
+  },
+  {
+   "id": "21245425467",
+   "date": "2026-12-06",
+   "start": "07:15",
+   "sport": "Swim",
+   "minutes": 51,
+   "distance_km": 1.7
+  },
+  {
+   "id": "21293786909",
+   "date": "2026-12-10",
+   "start": "07:16",
+   "sport": "Swim",
+   "minutes": 53,
+   "distance_km": 1.9
+  },
+  {
+   "id": "21319062050",
+   "date": "2026-12-12",
+   "start": "13:25",
+   "sport": "WeightTraining",
+   "minutes": 70,
+   "distance_km": null
+  },
+  {
+   "id": "21334490886",
+   "date": "2026-12-13",
+   "start": "18:22",
+   "sport": "Swim",
+   "minutes": 36,
+   "distance_km": 1.5
+  }
+ ]
+}

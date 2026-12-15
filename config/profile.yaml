@@ -1,0 +1,47 @@
+# Who this system serves and the standing rules it plans by.
+name: Heshmat
+identity: "CFO and triathlete"
+timezone: Africa/Cairo
+week_starts: sunday          # work week is Sunday to Thursday
+work_days: [sun, mon, tue, wed, thu]
+prep_day: sat                # meal prep, clothes, bags, weekly review
+diet: vegan
+
+sleep:
+  # Wake target steps down 15 min each week the previous one was hit on 5+ days,
+  # until it reaches the long-term goal. Small steps beat the all-or-nothing 5 AM.
+  wake_goal: "05:00"
+  wake_target: "06:00"
+  wake_step_min: 15
+  bed_by: "22:00"
+  rule_3210: "No food 3h before bed, no work 2h, no screens 1h, no snooze."
+
+nutrition:                   # nutritionist plan, Nov 2026 (source: Fuel & Body plan/current)
+  kcal: 1800
+  kcal_tolerance: 100
+  protein_g: 140
+  protein_min_g: 120
+  carbs_g: 225
+  fat_g: 50
+  fiber_g: 40
+  sodium_max_mg: 1200
+  sat_fat_max_g: 8
+
+reviews:
+  weekly: "sat 19:00"
+  monthly: "last saturday of the month"
+  quarterly: "last saturday of mar, jun, sep, dec"
+
+nudges:
+  morning_brief: "05:45"
+  evening_checkin: "20:30"
+  channel: email
+
+values: [Present, Now, Mindful, "This is a beautiful moment", Breathe, Calm, Let go, Focus,
+         Joyful, Grateful, Smile, "Relax eyes, jaw, chin, shoulders", Love, Acceptance, Forgive,
+         Compassion, Kind, No ego, "Never miss twice", Deep work]
+
+reflection_prompts:
+  morning: ["How do I feel?", "Top 3 priorities today", "Next action"]
+  evening: ["What I felt", "Where I felt it in my body", "What I needed", "One small action"]
+  checkpoint_every_hours: 4   # therapist's 4-hour mood check

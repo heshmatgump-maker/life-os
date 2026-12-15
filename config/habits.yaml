@@ -1,0 +1,73 @@
+# Core habits: every day, max 5. Auto habits are filled from watch / food log.
+# Focus habits: a pool; each Saturday the plan picks 2 (weakest recent completion,
+# weighted by priority) and gives them a weekly target. Pin one with `pinned: true`.
+core:
+  - id: sleep
+    name: "Bed by 22:00, up by wake target"
+    source: coros
+  - id: training
+    name: "Train (30+ min) or planned rest"
+    source: strava
+  - id: meditation
+    name: "Meditate 10+ min"
+    source: manual
+    min_minutes: 10
+  - id: reading
+    name: "Read 20+ min"
+    source: manual
+    min_minutes: 20
+  - id: diet
+    name: "Within nutrition plan"
+    source: fuel
+
+focus_pool:
+  - id: cma
+    name: "CMA study"
+    unit: minutes
+    weekly_target: 300
+    priority: 3
+  - id: italian
+    name: "Italian"
+    unit: minutes
+    weekly_target: 90
+    priority: 1
+  - id: english
+    name: "English grammar / pronunciation / spelling"
+    unit: minutes
+    weekly_target: 120
+    priority: 2
+  - id: room
+    name: "Room reset 5 min"
+    unit: days
+    weekly_target: 6
+    priority: 2
+  - id: mobility
+    name: "Mobility + foot care 10 min"
+    unit: days
+    weekly_target: 5
+    priority: 2
+  - id: pushups
+    name: "Push-ups"
+    unit: days
+    weekly_target: 5
+    priority: 1
+  - id: deep_work
+    name: "3h deep work block"
+    unit: days
+    weekly_target: 4
+    priority: 3
+  - id: listening
+    name: "Audiobook / learning listening"
+    unit: minutes
+    weekly_target: 300
+    priority: 1
+  - id: no_social
+    name: "No social media / no streaming in bed"
+    unit: days
+    weekly_target: 6
+    priority: 2
+  - id: breathwork
+    name: "Breathwork checkpoints (every 4h)"
+    unit: days
+    weekly_target: 5
+    priority: 1
