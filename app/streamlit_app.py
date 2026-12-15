@@ -31,28 +31,41 @@ def _secret(name: str) -> str | None:
         return os.environ.get(name)
 
 
-def git(*args: str) -> None:
-    subprocess.run(["git", "-C", str(ROOT), *args], check=False, capture_output=True)
+def git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(ROOT), *args], check=False, capture_output=True, text=True)
 
 
-def sync_pull() -> None:
-    if _secret("LIFEOS_GIT_PUSH") == "1" and "pulled" not in st.session_state:
-        git("pull", "--rebase", "--autostash")
-        st.session_state.pulled = True
+def _sync_on() -> bool:
+    return _secret("LIFEOS_GIT_PUSH") == "1"
 
 
-def sync_push(msg: str) -> None:
-    if _secret("LIFEOS_GIT_PUSH") != "1":
-        return
+def _auth_remote() -> None:
     token, repo = _secret("GITHUB_TOKEN"), _secret("LIFEOS_REPO")
     if token and repo:
         git("remote", "set-url", "origin", f"https://x-access-token:{token}@github.com/{repo}.git")
     git("config", "user.name", "life-os app")
     git("config", "user.email", "life-os@users.noreply.github.com")
+
+
+def sync_pull() -> None:
+    if _sync_on() and "pulled" not in st.session_state:
+        _auth_remote()
+        git("pull", "--rebase", "--autostash", "origin", "main")
+        st.session_state.pulled = True
+
+
+def sync_push(msg: str) -> None:
+    if not _sync_on():
+        return
+    _auth_remote()
     git("add", "data")
     git("commit", "-m", msg)
-    git("pull", "--rebase", "--autostash")
-    git("push")
+    git("pull", "--rebase", "--autostash", "origin", "main")
+    r = git("push", "origin", "HEAD:main")
+    if r.returncode == 0:
+        st.toast("Saved ✓")
+    else:
+        st.toast("Saved on this device, but not synced to GitHub. Check the token in Secrets.")
 
 
 sync_pull()
