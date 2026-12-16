@@ -28,6 +28,21 @@ the single source of truth for goals, routine, logs and reflections. Read `confi
 Write inbox files to `data/inbox/YYYY-MM-DD-<kind>.json`, run `python -m lifeos.cli ingest <files>`,
 commit. Ingest is idempotent and drops double-recorded activities (watch + app).
 
+## Life OS app (artifact) sync
+The daily app is the claude.ai artifact **Life OS**, slug `bc3dbb06-314b-4fdd-8e70-1acb1d2128f1`
+(source in `artifact/index.html`, publish with `publish_files`). Its database holds `app/state`
+(plan + config, repo → app), `books/<id>` and `logs/<YYYY-MM-DD>` (both ways). The page reads COROS
+sleep and Strava live and writes them into `logs/`; food is not reachable from the page.
+- **Pull (every routine, first):** `db_query` collection `logs` where `date >= <7 days ago>` and
+  collection `books`; save as `data/inbox/<today>-app_logs.json` = `{"kind":"app_logs","items":[<doc data>]}`
+  and `<today>-app_books.json` = `{"kind":"app_books","items":[...]}`; ingest.
+- **Push food:** after summing Fuel & Body meals, `db_write` op `merge` on `logs/<date>` with
+  `{"date": "<date>", "diet": {"kcal": N, "protein_g": N}}` (read the doc first for `ifVersion` if it exists).
+- **Push plan (Saturday, after saving next week's plan):** `python -m lifeos.cli app-export` prints
+  db_write ops; send the `app/state` op (`set`, needs `ifVersion` from `db_get app/state`).
+- **Chat ticks:** when they tell you a habit in chat, write it to the app's `logs/<date>` too
+  (`merge` into `habits.<id>`), so app and repo agree. The app is the source of truth for manual habits.
+
 Chat logging: map loose phrases to habit ids. "read 20" → `tick reading --min 20`;
 "meditated 15" → `tick meditation --min 15`; "did CMA 45" → `tick cma --min 45`;
 "room done" → `tick room`; "rest day" → `lifeos rest`. Confirm in one line what you logged.

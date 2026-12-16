@@ -88,6 +88,13 @@ def ingest_file(p: str | Path) -> list[str]:
         return merge_activities(items, src or "strava")
     if kind == "diet":
         return merge_diet(items, src or "fuel")
+    if kind == "app_logs":
+        from .appsync import merge_app_logs
+        return merge_app_logs(items)
+    if kind == "app_books":
+        from .appsync import merge_app_books
+        merge_app_books(items)
+        return []
     raise ValueError(f"unknown kind: {kind}")
 
 

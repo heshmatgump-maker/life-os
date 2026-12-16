@@ -116,3 +116,21 @@ def test_timer_session_adds_minutes_and_note(lifeos):
     assert e["minutes"] == 15 and len(e["sessions"]) == 2
     md = review.render_markdown(review.week_stats(store.week_start(d)))
     assert "came back to breath" in md
+
+
+def test_app_logs_merge_and_export(lifeos):
+    from datetime import date
+    from lifeos import appsync, ingest, store
+    d = date(2026, 12, 14)
+    ingest.tick(d, "reading", minutes=10)
+    appsync.merge_app_logs([{"date": "2026-12-14", "rest_day": True,
+                             "habits": {"reading": {"minutes": 30, "done": True,
+                                                    "sessions": [{"start": "06:00", "minutes": 30}]},
+                                        "room": {"done": True}},
+                             "reflection": {"checkpoints": [{"time": "10:00", "feel": "calm"}]}}])
+    lg = store.load_log(d)
+    assert lg["habits"]["reading"]["minutes"] == 30 and lg["habits"]["room"]["done"]
+    assert lg["rest_day"] and lg["reflection"]["checkpoints"][0]["feel"] == "calm"
+    st = appsync.export_state(date(2026, 12, 13))
+    assert st["plan"]["week_start"] == "2026-12-13" and st["core"] and st["goals"]
+    assert appsync.book_id("Man's Search for Meaning") in appsync.export_books()

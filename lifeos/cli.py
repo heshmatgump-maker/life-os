@@ -12,6 +12,7 @@
   lifeos review [--week 2026-12-13]
   lifeos brief morning|evening
   lifeos book add|status|note ...
+  lifeos app-export [--books] [--logs-since 2026-12-01]   # db_write ops for the artifact
 """
 from __future__ import annotations
 
@@ -53,6 +54,18 @@ def cmd_reflect(a):
     ans = {k: v for k, v in ans.items() if v}
     ingest.reflect(_d(a), a.when, ans)
     print(f"saved {a.when} reflection for {_d(a)}")
+
+
+def cmd_app_export(a):
+    """Print the documents to write into the Life OS artifact database as db_write ops."""
+    from . import appsync
+    ops = [{"op": "set", "path": "app/state", "data": appsync.export_state(store.parse_date(a.week) if a.week else None)}]
+    if a.books:
+        ops += [{"op": "set", "path": f"books/{k}", "data": v} for k, v in appsync.export_books().items()]
+    if a.logs_since:
+        ops += [{"op": "merge", "path": f"logs/{k}", "data": v}
+                for k, v in appsync.export_logs(store.parse_date(a.logs_since)).items()]
+    print(json.dumps(ops, ensure_ascii=False))
 
 
 def cmd_ingest(a):
@@ -127,6 +140,8 @@ def main(argv=None):
     rv = sub.add_parser("review"); rv.add_argument("--week"); rv.set_defaults(f=cmd_review)
     b = sub.add_parser("brief"); b.add_argument("kind", choices=["morning", "evening"]); b.add_argument("--date")
     b.set_defaults(f=cmd_brief)
+    ae = sub.add_parser("app-export"); ae.add_argument("--week"); ae.add_argument("--books", action="store_true")
+    ae.add_argument("--logs-since"); ae.set_defaults(f=cmd_app_export)
     bk = sub.add_parser("book"); bk.add_argument("action", choices=["add", "status", "note"])
     bk.add_argument("title"); bk.add_argument("--status"); bk.add_argument("--format"); bk.add_argument("--text")
     bk.set_defaults(f=cmd_book)
