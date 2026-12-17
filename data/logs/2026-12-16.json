@@ -6,7 +6,16 @@
     "score": 63,
     "wake": "06:49"
   },
-  "activities": [],
+  "activities": [
+    {
+      "id": "21370570999",
+      "start": "21:53",
+      "sport": "WeightTraining",
+      "minutes": 52,
+      "distance_km": null,
+      "source": "strava"
+    }
+  ],
   "diet": {
     "kcal": 380,
     "protein_g": 32,
