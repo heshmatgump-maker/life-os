@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-18",
+  "sleep": null,
+  "activities": [
+    {
+      "id": "21385194724",
+      "start": "08:29",
+      "sport": "WeightTraining",
+      "minutes": 70,
+      "distance_km": null,
+      "source": "strava"
+    }
+  ],
+  "diet": null,
+  "habits": {},
+  "reflection": {
+    "morning": null,
+    "evening": null,
+    "checkpoints": []
+  },
+  "rest_day": false
+}
