@@ -1,0 +1,73 @@
+week_start: '2026-12-20'
+wake_target: 06:00
+wake_reason: 1/7 on-target wakes last week, holding at 06:00
+bed_by: '22:00'
+core:
+- sleep
+- training
+- meditation
+- reading
+- diet
+focus:
+- id: cma
+  name: CMA study
+  unit: minutes
+  weekly_target: 150
+  last_2w_rate: 0.0
+- id: deep_work
+  name: 3h deep work block
+  unit: days
+  weekly_target: 3
+  last_2w_rate: 0.0
+milestones:
+- goal: body
+  id: body-jan
+  title: 86.5 kg; body composition scan (Mbody) done
+  due: '2027-01-31'
+  overdue: false
+- goal: endurance
+  id: end-jan
+  title: 6 sessions/week for 4 weeks, foot pain free
+  due: '2027-01-31'
+  overdue: false
+- goal: cma
+  id: cma-jan
+  title: Section A finished + 300 quiz questions
+  due: '2027-01-31'
+  overdue: false
+days:
+  sun:
+    date: '2026-12-20'
+    train: Swim 07:15
+    work: office
+    note: Start the week from the office; first 30 min of CMA after training
+  mon:
+    date: '2026-12-21'
+    train: PowerRide cycling (early)
+    work: office
+  tue:
+    date: '2026-12-22'
+    train: Run with team (track, early)
+    work: outside
+    note: Vasco / Malaz
+  wed:
+    date: '2026-12-23'
+    train: Swim 07:15 (strength in the morning or before 19:00)
+    work: office
+  thu:
+    date: '2026-12-24'
+    train: PowerRide cycling (early) + run
+    work: outside
+  fri:
+    date: '2026-12-25'
+    train: Long ride or long run with friends
+    work: false
+  sat:
+    date: '2026-12-26'
+    train: Strength or rest
+    work: false
+    note: Meal prep, clothes and bags for 5 days, room reset, weekly review 19:00
+coach_notes: 'Wake 06:00, bed 22:00. Train before 19:00 every day: Friday''s morning session gave the best night
+  of the week (asleep 22:31, 9.5 h). Phone charges outside the bedroom. Focus: CMA 5 x 30 min (2-minute version:
+  open the book and do 3 quiz questions) and a 3-hour deep-work block on 3 days. Log food every day, even just breakfast.
+  Tick meditation and reading in the app, even 2 minutes. Never miss twice.'

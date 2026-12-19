@@ -1,39 +1,139 @@
-# Status: finished | reading | listening | queued. Format: read (paper/kindle) or audio.
-# notes: your own key takeaways; weekly reviews resurface them.
-# Seeded from the year plan list and journals. Statuses marked `verify: true` are guesses.
 books:
-  - {title: "Man's Search for Meaning", status: reading, format: read, started: 2026-11-23, notes: ["Meaning = living aligned with my values: now, present, mindful, deep work."]}
-  - {title: "The 6 Habits of Growth", status: listening, format: audio, notes: ["Write the purpose of each activity, even after doing it.", "Door habit: 'here is a happy man going through a door and his purpose is...'"]}
-  - {title: "Atomic Habits", status: finished, format: audio, notes: ["Two-minute rule to start a habit.", "Gateway habit: open the CMA book, put on running shoes.", "Make it satisfying: reward right after."]}
-  - {title: "The Psychology of Money", status: finished, format: audio}
-  - {title: "Mindset", status: finished, format: audio}
-  - {title: "The Power of Now", status: finished, format: audio, notes: ["Ego lives on drama and pain; presence dissolves it.", "Pain body: put it in the light, don't fight it."]}
-  - {title: "Let Them Theory", status: finished, format: audio, notes: ["Smile, say hi, repeat names, compliment, ask open questions.", "Let them, then let me: clarify, apologize, take time to respond."]}
-  - {title: "The Art of Living", status: finished, format: audio}
-  - {title: "Leaders Eat Last", status: finished, format: read}
-  - {title: "Dopamine Nation", status: finished, format: read, verify: true}
-  - {title: "Thinking, Fast and Slow", status: finished, format: read, verify: true, notes: ["Regression to the mean: lower expectations, keep improving what's in my hand."]}
-  - {title: "How to Talk to Anyone", status: finished, format: read, verify: true}
-  - {title: "The 5AM Club", status: finished, format: audio, verify: true, notes: ["20/20/20: move, reflect, learn."]}
-  - {title: "Becoming Supernatural", status: finished, format: audio, verify: true, notes: ["Heart coherence: elevated emotions (gratitude, joy) shift energy."]}
-  - {title: "Deep Work", status: finished, format: audio, verify: true}
-  - {title: "The Mountain Is You", status: finished, format: read, verify: true}
-  - {title: "The Pivot Year", status: finished, format: read, verify: true, notes: ["Move toward people who believe in you.", "Quiet time is as needed as active time."]}
-  - {title: "Outliers", status: queued, format: read}
-  - {title: "Grit", status: queued, format: read}
-  - {title: "Waking Up (Sam Harris)", status: queued, format: audio}
-  - {title: "How to Win Friends & Influence People", status: queued, format: read}
-  - {title: "You Are the Placebo", status: queued, format: audio}
-  - {title: "Think Like a Monk", status: queued, format: read}
-  - {title: "The Compound Effect", status: queued, format: read}
-  - {title: "Never Split the Difference", status: queued, format: read}
-  - {title: "A New Earth", status: queued, format: read}
-  - {title: "The 5 Love Languages", status: queued, format: audio}
-  - {title: "Good to Great", status: queued, format: read}
-  - {title: "Daring Greatly", status: queued, format: read}
-  - {title: "Digital Minimalism", status: queued, format: read}
-  - {title: "Make It Stick", status: queued, format: read}
-  - {title: "The Hard Thing About Hard Things", status: queued, format: read}
-  - {title: "Zero to One", status: queued, format: read}
-  - {title: "English Grammar in Use", status: reading, format: read}
-  - {title: "Next Steps in Italian (Intermediate)", status: reading, format: read}
+- title: Man's Search for Meaning
+  status: reading
+  format: read
+  started: '2026-11-23'
+  notes:
+  - 'Meaning = living aligned with my values: now, present, mindful, deep work.'
+- title: The 6 Habits of Growth
+  status: listening
+  format: audio
+  notes:
+  - Write the purpose of each activity, even after doing it.
+  - 'Door habit: ''here is a happy man going through a door and his purpose is...'''
+- title: Atomic Habits
+  status: finished
+  format: audio
+  notes:
+  - Two-minute rule to start a habit.
+  - 'Gateway habit: open the CMA book, put on running shoes.'
+  - 'Make it satisfying: reward right after.'
+- title: The Psychology of Money
+  status: finished
+  format: audio
+- title: Mindset
+  status: finished
+  format: audio
+- title: The Power of Now
+  status: finished
+  format: audio
+  notes:
+  - Ego lives on drama and pain; presence dissolves it.
+  - 'Pain body: put it in the light, don''t fight it.'
+- title: Let Them Theory
+  status: finished
+  format: audio
+  notes:
+  - Smile, say hi, repeat names, compliment, ask open questions.
+  - 'Let them, then let me: clarify, apologize, take time to respond.'
+- title: The Art of Living
+  status: finished
+  format: audio
+- title: Leaders Eat Last
+  status: finished
+  format: read
+- title: Dopamine Nation
+  status: finished
+  format: read
+  verify: true
+- title: Thinking, Fast and Slow
+  status: finished
+  format: read
+  verify: true
+  notes:
+  - 'Regression to the mean: lower expectations, keep improving what''s in my hand.'
+- title: How to Talk to Anyone
+  status: finished
+  format: read
+  verify: true
+- title: The 5AM Club
+  status: finished
+  format: audio
+  verify: true
+  notes:
+  - '20/20/20: move, reflect, learn.'
+- title: Becoming Supernatural
+  status: finished
+  format: audio
+  verify: true
+  notes:
+  - 'Heart coherence: elevated emotions (gratitude, joy) shift energy.'
+- title: Deep Work
+  status: finished
+  format: audio
+  verify: true
+- title: The Mountain Is You
+  status: finished
+  format: read
+  verify: true
+- title: The Pivot Year
+  status: finished
+  format: read
+  verify: true
+  notes:
+  - Move toward people who believe in you.
+  - Quiet time is as needed as active time.
+- title: Outliers
+  status: queued
+  format: read
+- title: Grit
+  status: queued
+  format: read
+- title: Waking Up (Sam Harris)
+  status: queued
+  format: audio
+- title: How to Win Friends & Influence People
+  status: queued
+  format: read
+- title: You Are the Placebo
+  status: queued
+  format: audio
+- title: Think Like a Monk
+  status: queued
+  format: read
+- title: The Compound Effect
+  status: queued
+  format: read
+- title: Never Split the Difference
+  status: queued
+  format: read
+- title: A New Earth
+  status: queued
+  format: read
+- title: The 5 Love Languages
+  status: queued
+  format: audio
+- title: Good to Great
+  status: queued
+  format: read
+- title: Daring Greatly
+  status: queued
+  format: read
+- title: Digital Minimalism
+  status: queued
+  format: read
+- title: Make It Stick
+  status: queued
+  format: read
+- title: The Hard Thing About Hard Things
+  status: queued
+  format: read
+- title: Zero to One
+  status: queued
+  format: read
+- title: English Grammar in Use
+  status: reading
+  format: read
+- title: Next Steps in Italian (Intermediate)
+  status: reading
+  format: read
