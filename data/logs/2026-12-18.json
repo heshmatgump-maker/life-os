@@ -1,6 +1,12 @@
 {
   "date": "2026-12-18",
-  "sleep": null,
+  "sleep": {
+    "bed": "00:38",
+    "wake": "06:03",
+    "asleep_min": 318,
+    "score": 66,
+    "source": "coros"
+  },
   "activities": [
     {
       "id": "21385194724",
