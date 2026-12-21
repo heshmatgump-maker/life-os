@@ -1,0 +1,53 @@
+{
+ "kind": "app_logs",
+ "items": [
+  {
+   "date": "2026-12-14",
+   "diet": {
+    "kcal": 2035,
+    "protein_g": 126
+   },
+   "sleep": {
+    "asleep_min": 537,
+    "bed": "23:29",
+    "score": 73,
+    "wake": "10:09"
+   }
+  },
+  {
+   "activities": [
+    {
+     "distance_km": null,
+     "id": "21358468752",
+     "minutes": 64,
+     "sport": "WeightTraining",
+     "start": "21:06"
+    }
+   ],
+   "date": "2026-12-15",
+   "diet": {
+    "kcal": 1847,
+    "protein_g": 126
+   },
+   "sleep": {
+    "asleep_min": 415,
+    "bed": "00:15",
+    "score": 77,
+    "wake": "07:29"
+   }
+  },
+  {
+   "date": "2026-12-16",
+   "diet": {
+    "kcal": 380,
+    "protein_g": 32
+   },
+   "sleep": {
+    "asleep_min": 349,
+    "bed": "00:56",
+    "score": 63,
+    "wake": "06:49"
+   }
+  }
+ ]
+}
