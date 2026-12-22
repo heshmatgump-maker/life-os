@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-22",
+  "sleep": {
+    "asleep_min": 350,
+    "bed": "23:21",
+    "score": 66,
+    "source": "coros",
+    "wake": "05:30"
+  },
+  "activities": [
+    {
+      "id": "21427909842",
+      "start": "07:15",
+      "sport": "Swim",
+      "minutes": 46,
+      "distance_km": 1.7,
+      "source": "strava"
+    }
+  ],
+  "diet": {
+    "kcal": 1972,
+    "protein_g": 136,
+    "source": "fuel"
+  },
+  "habits": {
+    "reading": {
+      "done": true,
+      "minutes": 15
+    }
+  },
+  "reflection": {
+    "morning": null,
+    "evening": null,
+    "checkpoints": [
+      {
+        "feel": "I feel grateful",
+        "time": "09:20"
+      }
+    ]
+  },
+  "rest_day": false
+}
