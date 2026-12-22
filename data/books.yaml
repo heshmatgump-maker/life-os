@@ -131,9 +131,3 @@ books:
 - title: Zero to One
   status: queued
   format: read
-- title: English Grammar in Use
-  status: reading
-  format: read
-- title: Next Steps in Italian (Intermediate)
-  status: reading
-  format: read

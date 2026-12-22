@@ -121,6 +121,10 @@ def merge_app_books(items: list[dict]) -> int:
     by_id = {book_id(b["title"]): b for b in books}
     for doc in items:
         bid = book_id(doc["title"])
+        if doc.get("status") == "removed":
+            if bid in by_id:
+                books.remove(by_id.pop(bid))
+            continue
         if bid in by_id:
             b = by_id[bid]
             b["status"] = doc.get("status", b.get("status"))
@@ -133,6 +137,8 @@ def merge_app_books(items: list[dict]) -> int:
             for k in ("started", "finished"):
                 if doc.get(k):
                     b[k] = doc[k]
+            if doc.get("verify") is False:
+                b.pop("verify", None)
         else:
             books.append({k: v for k, v in doc.items() if k in ("title", "status", "format", "notes", "started", "finished")})
     store.save_books(books)

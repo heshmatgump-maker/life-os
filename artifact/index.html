@@ -92,6 +92,7 @@ td.c{font-weight:800}td.c.done{color:var(--ok)}td.c.miss{color:var(--miss)}td.c.
 .kpis b{display:block;font-size:20px}
 .ms{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .ms .d{flex:none;width:64px;color:var(--mute);font-size:13px}
+.bsel{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:8px 10px;min-height:40px;font-size:14px;max-width:150px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute)}
 .tag.done{background:var(--ok);color:#fff}.tag.doing{background:var(--gold);color:var(--goldink)}
 @media (prefers-reduced-motion:reduce){.breathe .orb{animation:none}.status{transition:none}}
@@ -363,17 +364,42 @@ function saveBook(id, patch, msg) {
  if (S.db) write('books/' + id, () => S.db.doc('books/' + id).update(patch));
  if (msg) flash(msg);
 }
+const STATUS_OPTS = [['finished', 'Finished'], ['reading', 'Reading now'], ['listening', 'Listening now'], ['queued', 'Want to read'], ['removed', 'Remove from list']];
+const statusSel = (b) => `<select class="bsel" data-bstatus="${esc(b.id)}" aria-label="Status of ${esc(b.title)}">${STATUS_OPTS.map(([v, l]) => `<option value="${v}" ${b.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
 function renderBooks() {
- const all = bookList();
+ const all = bookList().filter(b => b.status !== 'removed').sort((a, b) => a.title.localeCompare(b.title));
  const active = all.filter(b => b.status === 'reading' || b.status === 'listening');
- const queued = all.filter(b => b.status === 'queued');
- const fin = all.filter(b => b.status === 'finished').length;
+ const check = all.filter(b => b.verify);
+ const queued = all.filter(b => b.status === 'queued' && !b.verify);
+ const fin = all.filter(b => b.status === 'finished' && !b.verify);
+ const row = (b, extra = '') => `<div class="row"><div class="grow"><div class="name">${esc(b.title)}</div><div class="sub">${b.format === 'audio' ? 'Audio' : 'Book'}</div></div><div class="chips" style="margin:0;flex:none;flex-direction:column;align-items:flex-end">${extra}${statusSel(b)}</div></div>`;
  $('books').innerHTML = active.map(b => `
   <div class="card"><h2>${esc(b.title)}</h2><div class="sub">${b.status === 'listening' ? 'Listening' : 'Reading'}</div>
    <ul class="list">${(b.notes || []).map(n => `<li>${esc(n)}</li>`).join('')}</ul>
    <form class="jot" data-note="${esc(b.id)}" style="margin-top:10px"><input type="text" placeholder="Add a key idea" autocomplete="off"><button class="btn" type="submit">Add</button></form>
-   <div class="chips"><button class="chip" data-finish="${esc(b.id)}">Mark finished</button></div></div>`).join('') +
-  `<div class="card"><h2>Up next</h2><div class="sub">Finished so far: ${fin} books</div>${queued.map(b => `<div class="row"><div class="grow">${esc(b.title)}<div class="sub">${b.format === 'audio' ? 'audio' : 'read'}</div></div><button class="chip" data-start="${esc(b.id)}">Start</button></div>`).join('') || '<p class="sub">Nothing queued.</p>'}</div>`;
+   <div class="chips"><button class="chip" data-finish="${esc(b.id)}">Mark finished</button><button class="chip" data-bset="${esc(b.id)}" data-to="queued">Not reading now</button></div></div>`).join('') +
+  (check.length ? `<div class="card"><h2>Please check these</h2><div class="sub">I guessed these from your journal. Pick what's true and they move to the right list.</div>${check.map(b => `<div class="row" style="display:block"><div class="name">${esc(b.title)}</div><div class="chips"><button class="chip" data-bset="${esc(b.id)}" data-to="finished">I read it</button><button class="chip" data-bset="${esc(b.id)}" data-to="queued">Not yet</button><button class="chip" data-bset="${esc(b.id)}" data-to="removed">Remove</button></div></div>`).join('')}</div>` : '') +
+  `<div class="card"><h2>Want to read</h2>${queued.map(b => row(b, `<button class="chip" data-start="${esc(b.id)}">Start</button>`)).join('') || '<p class="sub">Nothing here yet.</p>'}</div>
+  <div class="card"><details><summary>Finished · ${fin.length} books</summary>${fin.map(b => row(b)).join('') || '<p class="sub">None yet.</p>'}</details></div>
+  <form class="card" id="fBook"><h2>Add a book</h2>
+   <label class="f" for="bTitle">Title</label><input type="text" id="bTitle" autocomplete="off">
+   <div class="chips" style="margin-top:10px"><select class="bsel" id="bFmt" aria-label="Format"><option value="read">Book</option><option value="audio">Audio</option></select>
+   <select class="bsel" id="bStat" aria-label="Status"><option value="finished">Finished</option><option value="reading">Reading now</option><option value="listening">Listening now</option><option value="queued" selected>Want to read</option></select></div>
+   <button class="btn" type="submit">Add book</button></form>`;
+}
+function setBookStatus(id, st) {
+ const patch = { status: st, verify: false };
+ if ((st === 'reading' || st === 'listening') && !S.books[id].started) patch.started = today();
+ if (st === 'finished' && !S.books[id].finished) patch.finished = today();
+ saveBook(id, patch, st === 'removed' ? 'Removed' : 'Updated ✓');
+}
+function addBook(title, format, status) {
+ const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'book';
+ if (S.books[id]) { setBookStatus(id, status); return; }
+ const doc = { title, format, status }; if (status === 'reading' || status === 'listening') doc.started = today();
+ S.books[id] = doc; renderBooks();
+ if (S.db) write('books/' + id, () => S.db.doc('books/' + id).set(doc));
+ flash('Book added ✓');
 }
 
 /* ---------- goals ---------- */
@@ -396,12 +422,14 @@ document.addEventListener('click', (e) => {
  else if (b.dataset.clear) setHabit(d, b.dataset.clear, { done: false, minutes: 0, sessions: [] }, 'Cleared');
  else if (b.dataset.timer) { Timer.preset(b.dataset.timer); location.hash = 'timer'; }
  else if (b.dataset.finish) saveBook(b.dataset.finish, { status: 'finished', finished: today() }, 'Finished. Well done!');
+ else if (b.dataset.bset) setBookStatus(b.dataset.bset, b.dataset.to);
  else if (b.dataset.start) { const fmt = S.books[b.dataset.start].format; saveBook(b.dataset.start, { status: fmt === 'audio' ? 'listening' : 'reading', started: today() }, 'Started'); }
 });
 document.addEventListener('change', (e) => {
  const i = e.target, d = S.day;
  if (i.dataset.done) setHabit(d, i.dataset.done, { ...hab(d, i.dataset.done), done: i.checked }, i.checked ? 'Done ✓' : 'Unticked');
  if ('rest' in i.dataset) saveLog(d, { rest_day: i.checked });
+ if (i.dataset.bstatus) setBookStatus(i.dataset.bstatus, i.value);
 });
 document.addEventListener('submit', (e) => {
  e.preventDefault(); const f = e.target;
@@ -409,6 +437,7 @@ document.addEventListener('submit', (e) => {
  else if (f.id === 'fCheck') { const v = $('cFeel').value.trim(); if (v) { checkpoint(v); $('cFeel').value = ''; } }
  else if (f.id === 'fMorning') { saveLog(S.day, { reflection: { ...(log(S.day).reflection || {}), morning: { feel: $('mFeel').value.trim(), top3: $('mTop').value.split('\n').map(x => x.trim()).filter(Boolean), next: $('mNext').value.trim() } } }); flash('Morning saved ✓'); }
  else if (f.id === 'fEvening') { saveLog(S.day, { reflection: { ...(log(S.day).reflection || {}), evening: { felt: $('eFelt').value.trim(), where: $('eWhere').value.trim(), needed: $('eNeed').value.trim(), action: $('eAct').value.trim() } } }); flash('Evening saved ✓'); }
+ else if (f.id === 'fBook') { const t = $('bTitle').value.trim(); if (t) { addBook(t, $('bFmt').value, $('bStat').value); $('bTitle').value = ''; } }
  else if (f.dataset.note) { const inp = f.querySelector('input'), v = inp.value.trim(); if (v) { const b = S.books[f.dataset.note]; saveBook(f.dataset.note, { notes: [...(b.notes || []), v] }, 'Note saved ✓'); inp.value = ''; } }
 });
 $('prev').onclick = () => { S.day = addDays(S.day, -1); renderAll(); };
