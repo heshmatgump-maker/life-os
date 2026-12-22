@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-21",
+  "sleep": {
+    "bed": "23:28",
+    "wake": "08:40",
+    "asleep_min": 528,
+    "score": 88,
+    "source": "coros"
+  },
+  "activities": [
+    {
+      "id": "21423228055",
+      "start": "19:26",
+      "sport": "WeightTraining",
+      "minutes": 78,
+      "distance_km": null,
+      "source": "strava"
+    }
+  ],
+  "diet": {
+    "kcal": 2285,
+    "protein_g": 141,
+    "source": "fuel"
+  },
+  "habits": {},
+  "reflection": {
+    "morning": null,
+    "evening": null,
+    "checkpoints": []
+  },
+  "rest_day": false
+}
