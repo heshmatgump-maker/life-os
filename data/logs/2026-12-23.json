@@ -1,8 +1,21 @@
 {
   "date": "2026-12-23",
   "sleep": null,
-  "activities": [],
-  "diet": null,
+  "activities": [
+    {
+      "id": "21439460533",
+      "start": "06:49",
+      "sport": "Ride",
+      "minutes": 30,
+      "distance_km": 0,
+      "source": "strava"
+    }
+  ],
+  "diet": {
+    "kcal": 1803,
+    "protein_g": 145,
+    "source": "fuel"
+  },
   "habits": {
     "reading": {
       "done": true,
@@ -30,5 +43,9 @@
     "evening": null,
     "checkpoints": []
   },
-  "rest_day": false
+  "rest_day": false,
+  "burn": {
+    "active_kcal": 318,
+    "source": "coros"
+  }
 }
