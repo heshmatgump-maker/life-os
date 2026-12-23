@@ -28,20 +28,41 @@ def test_week_starts_sunday(lifeos):
     assert store.week_start(date(2026, 12, 19)) == date(2026, 12, 13)  # Sat
 
 
-def test_sleep_rule_handles_after_midnight(lifeos):
-    from lifeos.habits import sleep_ok
-    assert sleep_ok({"bed": "21:50", "wake": "05:55"}, "06:00", "22:00") is True
-    assert sleep_ok({"bed": "00:30", "wake": "05:55"}, "06:00", "22:00") is False
-    assert sleep_ok({"bed": "21:30", "wake": "07:30"}, "06:00", "22:00") is False
-    assert sleep_ok(None, "06:00", "22:00") is None
+@pytest.mark.parametrize("wake,bed,wake_lv,bed_lv,night", [
+    ("04:50", "21:50", "full", "full", "full"),
+    ("05:05", "22:14", "full", "full", "full"),
+    ("05:06", "22:15", "part", "miss", "part"),
+    ("05:30", "23:21", "part", "miss", "part"),
+    ("05:31", "22:00", "miss", "full", "part"),
+    ("08:40", "00:30", "miss", "miss", "miss"),
+])
+def test_sleep_levels(lifeos, wake, bed, wake_lv, bed_lv, night):
+    from lifeos import habits, store
+    m, s = store.profile()["marks"], {"wake": wake, "bed": bed}
+    assert (habits.wake_level(s, m), habits.bed_level(s, m), habits.sleep_level(s, m)) == (wake_lv, bed_lv, night)
+    assert habits.sleep_level(None, m) is None
 
 
-def test_diet_rule(lifeos):
-    from lifeos.habits import diet_ok
-    n = {"kcal": 1800, "kcal_tolerance": 100, "protein_min_g": 120}
-    assert diet_ok({"kcal": 1850, "protein_g": 130}, n) is True
-    assert diet_ok({"kcal": 2200, "protein_g": 150}, n) is False
-    assert diet_ok({"kcal": 1700, "protein_g": 90}, n) is False
+@pytest.mark.parametrize("eaten,active,level", [
+    (1800, 532, "full"), (1801, 532, "part"), (2300, 532, "part"), (2301, 532, "miss"),
+    (380, 600, None), (1800, None, None), (None, 600, None),
+])
+def test_diet_level_is_burned_minus_eaten(lifeos, eaten, active, level):
+    from lifeos import habits
+    log = {"date": "2026-12-15", "diet": {"kcal": eaten}, "burn": {"active_kcal": active}}
+    assert habits.diet_level(log, 1768, {}) == level
+    assert habits.diet_level({**log, "date": "2026-12-20"}, 1768, {}) is None  # today: still running
+
+
+def test_rest_kcal(lifeos):
+    from lifeos import habits, store
+    assert habits.rest_kcal(store.profile()["body"], date(2026, 12, 23)) == 1768
+
+
+def test_reading_and_meditation_levels(lifeos):
+    from lifeos.habits import minutes_level
+    log = lambda m: {"habits": {"reading": {"minutes": m, "done": bool(m)}}}
+    assert [minutes_level(log(m), "reading", 25) for m in (0, 5, 24, 25)] == [None, "part", "part", "full"]
 
 
 def test_ingest_dedupes_double_recorded_activity(lifeos, tmp_path):
@@ -65,7 +86,9 @@ def test_tick_accumulates_minutes_and_core_status(lifeos):
     ingest.tick(d, "reading", minutes=15)
     ingest.tick(d, "meditation", minutes=5)
     st = habits.core_status(store.load_log(d))
-    assert st["reading"] is True and st["meditation"] is False
+    assert st["reading"] is True and st["meditation"] is True
+    lv = habits.core_levels(store.load_log(d))
+    assert lv["reading"] == "full" and lv["meditation"] == "part"
 
 
 def test_wake_target_steps_down_after_good_week(lifeos):

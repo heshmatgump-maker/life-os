@@ -23,6 +23,7 @@ the single source of truth for goals, routine, logs and reflections. Read `confi
 | Sleep (COROS PACE Pro) | Coros MCP `querySleepOverview` (dates = wake-up day) | `{"kind":"sleep","items":[{date,bed,wake,asleep_min,score}]}` |
 | Training | Strava MCP `list_activities` (range_start) | `{"kind":"activities","items":[{id,date,start,sport,minutes,distance_km}]}` |
 | Food | Fuel & Body artifact, slug `061b0acb-6899-43af-b4f5-784d769ff9c1`, `db_query` collection `meals` where `date >= X`; sum `total.kcal` and `total.protein_g` per date | `{"kind":"diet","items":[{date,kcal,protein_g}]}` |
+| Calories burned | Coros MCP `queryDailyHealthData` (`metrics: steps`, "Calories" = activity only) | `{"kind":"burn","items":[{date,active_kcal}]}` |
 | Manual habits | Tapped in the app, or told to you in chat | `lifeos tick <habit> [--min N] [--date D]` |
 
 Write inbox files to `data/inbox/YYYY-MM-DD-<kind>.json`, run `python -m lifeos.cli ingest <files>`,
@@ -46,6 +47,17 @@ sleep and Strava live and writes them into `logs/`; food is not reachable from t
 Chat logging: map loose phrases to habit ids. "read 20" → `tick reading --min 20`;
 "meditated 15" → `tick meditation --min 15`; "did CMA 45" → `tick cma --min 45`;
 "room done" → `tick room`; "rest day" → `lifeos rest`. Confirm in one line what you logged.
+
+## How a day is marked (their rules, 23 Dec 2026)
+Thresholds live in `marks` in `config/profile.yaml` and `min_minutes` in `config/habits.yaml`; the app
+(`status()` in `artifact/index.html`) and `lifeos/habits.py` must stay the same. Dark green = full,
+light green = partly done; both count as done.
+- Wake: full by 05:05, part to 05:30. Asleep: full before 22:15, else a miss.
+- Reading full at 25 min, meditation at 20; anything logged is part.
+- Diet: burned (resting `rest_kcal` + COROS activity) minus eaten. Full at 500+, part at 0 to 499, miss when
+  over. No mark for today, or under 1,000 kcal logged (unfinished log). Never praise a bigger deficit
+  or push them below the nutritionist's 1,800 kcal.
+- When they report a new weight, update `body.weight_kg` and push `app/state`.
 
 ## Routines
 **Morning brief (05:45 Cairo, daily):** sync last night's sleep + yesterday's training/food, then

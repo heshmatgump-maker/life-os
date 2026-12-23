@@ -36,5 +36,9 @@
     "evening": null,
     "checkpoints": []
   },
-  "rest_day": false
+  "rest_day": false,
+  "burn": {
+    "active_kcal": 1134,
+    "source": "coros"
+  }
 }

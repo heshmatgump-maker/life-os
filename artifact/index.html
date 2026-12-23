@@ -33,7 +33,7 @@ section.view{display:none}section.view.on{display:block}
 .row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
 .mark{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--line);color:var(--mute);background:transparent;font-size:16px}
-.mark.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.mark.full{background:#176b4c;border-color:#176b4c;color:#fff}.mark.part{background:#a8e0c1;border-color:#a8e0c1;color:#0f3d2b}
 .mark.miss{border-color:var(--miss);color:var(--miss)}
 .grow{flex:1}
 .name{font-weight:600}
@@ -85,7 +85,10 @@ nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke:var(--gold)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:6px 2px;text-align:center}
 td:first-child,th:first-child{text-align:left;padding-left:0}
-td.c{font-weight:800}td.c.done{color:var(--ok)}td.c.miss{color:var(--miss)}td.c.none{color:var(--mute)}
+td.c{font-weight:800}
+.dot{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-weight:800;font-style:normal;font-size:14px}
+.full{background:#176b4c;color:#fff}.part{background:#a8e0c1;color:#0f3d2b}.dot.miss{color:var(--miss)}.dot.none{color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mute)}.legend span{display:flex;align-items:center;gap:6px}.legend .dot{width:22px;height:22px;font-size:12px}
 .big{font-size:34px;font-weight:800;line-height:1}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
 .kpis div{background:var(--soft);border-radius:14px;padding:10px}
@@ -180,11 +183,11 @@ const S = { state: null, logs: {}, books: {}, day: today(), view: 'today', db: n
 
 /* fallback config until app/state loads */
 const DEFAULT_CORE = [
- {id:'sleep', name:'Bed by 22:00, up by wake target', source:'coros'},
+ {id:'sleep', name:'Up by 5:05, asleep before 10:15', source:'coros'},
  {id:'training', name:'Train (30+ min) or planned rest', source:'strava'},
- {id:'meditation', name:'Meditate 10+ min', source:'manual', min_minutes:10},
- {id:'reading', name:'Read 20+ min', source:'manual', min_minutes:20},
- {id:'diet', name:'Within nutrition plan', source:'fuel'}];
+ {id:'meditation', name:'Meditate 20+ min', source:'manual', min_minutes:20},
+ {id:'reading', name:'Read 25+ min', source:'manual', min_minutes:25},
+ {id:'diet', name:'Eat less than I burn', source:'fuel'}];
 
 const core = () => (S.state && S.state.core) || DEFAULT_CORE;
 const pool = () => (S.state && S.state.focus_pool) || [];
@@ -229,30 +232,57 @@ function labelOf(id) { if (SHORT[id]) return SHORT[id]; const h = core().concat(
 
 /* ---------- status rules (same as the repo) ---------- */
 function sleepTargets() { const p = plan(); const s = (S.state && S.state.sleep) || {}; return { wake: toMin(p.wake_target || s.wake_target || '06:00'), bed: toMin(p.bed_by || s.bed_by || '22:00') }; }
+/* full = dark green, part = light green, miss = red, none = no data yet */
+const marks = () => ({ wake_full: '05:05', wake_part: '05:30', bed_before: '22:15', deficit_full: 500, min_logged_kcal: 1000, ...((S.state && S.state.marks) || {}) });
+function wakeStatus(d) {
+ const s = log(d).sleep, m = marks(); if (!s || !s.wake) return 'none';
+ const w = toMin(s.wake);
+ return w <= toMin(m.wake_full) ? 'full' : w <= toMin(m.wake_part) ? 'part' : 'miss';
+}
+function bedStatus(d) {
+ const s = log(d).sleep; if (!s || !s.bed) return 'none';
+ const b = toMin(s.bed);
+ return b >= 12 * 60 && b < toMin(marks().bed_before) ? 'full' : 'miss';
+}
+function energy(d) {
+ const L = log(d), rest = S.state && S.state.rest_kcal;
+ if (!rest || !L.burn || L.burn.active_kcal == null) return null;
+ const burned = rest + L.burn.active_kcal;
+ return { burned, deficit: L.diet && L.diet.kcal != null ? burned - L.diet.kcal : null };
+}
 function status(d, id) {
- const L = log(d), past = d < today(), h = hab(d, id), tg = sleepTargets();
+ const L = log(d), past = d < today(), h = hab(d, id), m = marks();
  if (id === 'sleep') {
-  if (!L.sleep) return 'none';
-  const w = toMin(L.sleep.wake), b = toMin(L.sleep.bed);
-  const bedLate = b != null && (b < 12 * 60 || b > tg.bed + 15);
-  return (w != null && w <= tg.wake + 10 && !bedLate) ? 'done' : 'miss';
+  const both = [wakeStatus(d), bedStatus(d)].filter(x => x !== 'none');
+  if (!both.length) return 'none';
+  return both.every(x => x === 'full') ? 'full' : both.some(x => x !== 'miss') ? 'part' : 'miss';
  }
  if (id === 'training') {
   const mins = (L.activities || []).reduce((a, x) => a + (x.minutes || 0), 0);
-  if (L.rest_day || mins >= 30) return 'done';
-  return past ? 'miss' : 'none';
+  if (L.rest_day || mins >= 30) return 'full';
+  return mins ? 'part' : past ? 'miss' : 'none';
  }
  if (id === 'diet') {
-  if (!L.diet || !L.diet.kcal) return 'none';
-  const n = (S.state && S.state.nutrition) || {};
-  const kmax = (n.kcal || 1800) + (n.kcal_tolerance || 100), pmin = n.protein_min_g || 120;
-  return (L.diet.kcal <= kmax && (L.diet.protein_g || 0) >= pmin) ? 'done' : 'miss';
+  const e = energy(d);
+  if (!past || !e || e.deficit == null || L.diet.kcal < m.min_logged_kcal) return 'none';
+  return e.deficit < 0 ? 'miss' : e.deficit >= m.deficit_full ? 'full' : 'part';
  }
  const c = core().find(x => x.id === id);
- if (c && c.min_minutes) return (h.minutes || 0) >= c.min_minutes ? 'done' : (past ? 'miss' : 'none');
- return h.done ? 'done' : (past ? 'miss' : 'none');
+ if (c && c.min_minutes && (h.minutes || 0) >= c.min_minutes) return 'full';
+ if (h.minutes || h.done) return c && c.min_minutes ? 'part' : 'full';
+ return past ? 'miss' : 'none';
 }
-const MARK = { done: '✓', miss: '✕', none: '' };
+const MARK = { full: '✓', part: '✓', miss: '✕', none: '' };
+const SAY = { full: 'fully done', part: 'partly done', miss: 'missed', none: 'no data yet' };
+const isDone = (st) => st === 'full' || st === 'part';
+function dietDetail(d) {
+ const L = log(d), e = energy(d); if (!L.diet) return 'from Fuel & Body, synced by Claude';
+ let t = `${esc(L.diet.kcal)} kcal eaten · ${esc(L.diet.protein_g)} g protein`;
+ if (d >= today()) return t + '<br>Marked when the day is over';
+ if (L.diet.kcal < marks().min_logged_kcal) return t + '<br>Food log looks unfinished, so no mark';
+ if (!e) return t + '<br>No calories burned from your watch yet';
+ return t + `<br>${e.burned} burned · ${Math.abs(e.deficit)} ${e.deficit < 0 ? 'over' : 'under'}`;
+}
 
 /* ---------- header ---------- */
 function renderHeader() {
@@ -279,13 +309,13 @@ function renderToday() {
   else if (c.id === 'training') {
    detail = (L.activities || []).length ? L.activities.map(a => `${esc(a.sport)} ${esc(a.minutes)} min`).join(', ') : 'from Strava';
    ctrl = `<label class="toggle"><input type="checkbox" data-rest ${L.rest_day ? 'checked' : ''}> Planned rest day</label>`;
-  } else if (c.id === 'diet') detail = L.diet ? `${esc(L.diet.kcal)} kcal · ${esc(L.diet.protein_g)} g protein` : 'from Fuel & Body, synced by Claude';
+  } else if (c.id === 'diet') detail = dietDetail(d);
   else {
    const m = minutes(d, c.id), book = c.id === 'reading' ? activeBook('reading') : null;
    detail = `${m} of ${c.min_minutes || 0} min` + (book ? ' · ' + esc(book.title) : '');
    ctrl = `<div class="chips">${[5, 10, 20].map(x => `<button class="chip" data-add="${c.id}" data-m="${x}">+${x}</button>`).join('')}<button class="chip go" data-timer="${c.id}">Start timer</button>${m ? `<button class="chip" data-clear="${c.id}">Undo</button>` : ''}</div>`;
   }
-  return `<div class="row"><span class="mark ${st}" aria-label="${st}">${MARK[st]}</span><div class="grow"><div class="name">${esc(c.name)}</div><div class="sub">${detail}</div>${ctrl}</div></div>`;
+  return `<div class="row"><span class="mark ${st}" role="img" aria-label="${SAY[st]}">${MARK[st]}</span><div class="grow"><div class="name">${esc(c.name)}</div><div class="sub">${detail}</div>${ctrl}</div></div>`;
  }).join('');
 
  const ws = weekStart(d), days = [...Array(7)].map((_, i) => addDays(ws, i));
@@ -327,10 +357,11 @@ function checkpoint(text) {
 function renderWeek() {
  const ws = weekStart(S.day), days = [...Array(7)].map((_, i) => addDays(ws, i)), t = today();
  let done = 0, due = 0;
- const rows = core().map(c => `<tr><td>${esc(labelOf(c.id))}</td>${days.map(d => {
-  if (d > t) return '<td class="c none">·</td>';
-  const st = status(d, c.id); due++; if (st === 'done') done++;
-  return `<td class="c ${st}">${MARK[st] || '·'}</td>`;
+ core().forEach(c => days.forEach(d => { if (d <= t) { const st = status(d, c.id); if (st !== 'none') due++; if (isDone(st)) done++; } }));
+ const lines = core().flatMap(c => c.id === 'sleep' ? [['Wake up', wakeStatus], ['Asleep', bedStatus]] : [[labelOf(c.id), d => status(d, c.id)]]);
+ const rows = lines.map(([name, fn]) => `<tr><td>${esc(name)}</td>${days.map(d => {
+  const st = d > t ? 'none' : fn(d);
+  return `<td class="c"><span class="dot ${st}" role="img" aria-label="${SAY[st]}">${MARK[st] || '·'}</span></td>`;
  }).join('')}</tr>`).join('');
  const sl = days.map(d => log(d).sleep).filter(Boolean);
  const avg = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
@@ -350,7 +381,8 @@ function renderWeek() {
   <div class="card"><h2>Week of ${esc(pretty(ws))}</h2>
    <div class="big">${due ? Math.round(100 * done / due) : 0}%</div><div class="sub">core habits done so far</div>
    <div class="kpis"><div><b>${fmtMin(bed == null ? null : bed % 1440)}</b><span class="sub">avg bed</span></div><div><b>${fmtMin(wake)}</b><span class="sub">avg wake</span></div><div><b>${prot == null ? '–' : Math.round(prot) + ' g'}</b><span class="sub">avg protein</span></div></div></div>
-  <div class="card"><table><thead><tr><th></th>${days.map(d => `<th>${pretty(d).slice(0, 2)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="card"><table><thead><tr><th></th>${days.map(d => `<th>${pretty(d).slice(0, 2)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+   <div class="legend"><span><i class="dot full">✓</i>Full goal</span><span><i class="dot part">✓</i>Partly</span><span><i class="dot miss">✕</i>Missed</span><span><i class="dot none">·</i>No data</span></div></div>
   ${foc.length ? `<div class="card"><h2>Focus</h2>${focusHtml}</div>` : ''}
   ${plan().coach_notes && ws === (S.state && S.state.week_start) ? `<div class="card"><h2>Coach notes</h2><p style="margin:0">${esc(plan().coach_notes)}</p></div>` : ''}
   ${notes.length ? `<div class="card"><h2>Session notes</h2><ul class="list">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}`;
@@ -565,6 +597,11 @@ function parseSleep(txt) {
  });
  return out;
 }
+function parseBurn(txt) {
+ const out = {}, re = /---\s*(\d{4})(\d{2})(\d{2})\s*---([\s\S]*?)(?=---\s*\d{8}\s*---|$)/g;
+ for (const m of String(txt).matchAll(re)) { const k = m[4].match(/Calories:\s*([\d,]+)\s*kcal/); if (k) out[`${m[1]}-${m[2]}-${m[3]}`] = +k[1].replace(/,/g, ''); }
+ return out;
+}
 let autoDone = false;
 async function syncAuto() {
  if (autoDone) return; autoDone = true;
@@ -575,6 +612,10 @@ async function syncAuto() {
   const sl = parseSleep(textOf(r));
   for (const [d, s] of Object.entries(sl)) { const cur = log(d).sleep; if (!cur || cur.wake !== s.wake || cur.bed !== s.bed) await saveLog(d, { sleep: s }); }
  } catch (e) { console.warn('coros', e && e.code); }
+ try {
+  const r = await mcp.callTool('Coros', 'queryDailyHealthData', { startDate: from.replaceAll('-', ''), endDate: t.replaceAll('-', ''), metrics: 'steps' });
+  for (const [d, kcal] of Object.entries(parseBurn(textOf(r)))) { const cur = log(d).burn; if (!cur || cur.active_kcal !== kcal) await saveLog(d, { burn: { active_kcal: kcal, source: 'coros' } }); }
+ } catch (e) { console.warn('coros calories', e && e.code); }
  try {
   const r = await mcp.callTool('Strava', 'list_activities', { range_start: from + 'T00:00:00', first: 50 });
   const acts = ((r.payload || {}).activities) || [], byDay = {};

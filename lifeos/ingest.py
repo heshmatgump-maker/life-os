@@ -77,6 +77,19 @@ def merge_diet(items: list[dict], source: str = "fuel") -> list[str]:
     return touched
 
 
+def merge_burn(items: list[dict], source: str = "coros") -> list[str]:
+    """Active calories per day. The total only grows during a day, so keep the highest."""
+    touched = []
+    for it in items:
+        d = date.fromisoformat(it["date"])
+        log = store.load_log(d)
+        old = (log.get("burn") or {}).get("active_kcal") or 0
+        log["burn"] = {"active_kcal": max(old, it["active_kcal"]), "source": source}
+        store.save_log(log)
+        touched.append(d.isoformat())
+    return touched
+
+
 def ingest_file(p: str | Path) -> list[str]:
     data = json.loads(Path(p).read_text(encoding="utf-8"))
     kind = data["kind"]
@@ -88,6 +101,8 @@ def ingest_file(p: str | Path) -> list[str]:
         return merge_activities(items, src or "strava")
     if kind == "diet":
         return merge_diet(items, src or "fuel")
+    if kind == "burn":
+        return merge_burn(items, src or "coros")
     if kind == "app_logs":
         from .appsync import merge_app_logs
         return merge_app_logs(items)

@@ -1,0 +1,102 @@
+{
+ "kind": "burn",
+ "source": "coros",
+ "items": [
+  {
+   "date": "2026-11-29",
+   "active_kcal": 633
+  },
+  {
+   "date": "2026-11-30",
+   "active_kcal": 1134
+  },
+  {
+   "date": "2026-12-01",
+   "active_kcal": 153
+  },
+  {
+   "date": "2026-12-02",
+   "active_kcal": 530
+  },
+  {
+   "date": "2026-12-03",
+   "active_kcal": 751
+  },
+  {
+   "date": "2026-12-04",
+   "active_kcal": 688
+  },
+  {
+   "date": "2026-12-05",
+   "active_kcal": 615
+  },
+  {
+   "date": "2026-12-06",
+   "active_kcal": 885
+  },
+  {
+   "date": "2026-12-07",
+   "active_kcal": 155
+  },
+  {
+   "date": "2026-12-08",
+   "active_kcal": 155
+  },
+  {
+   "date": "2026-12-09",
+   "active_kcal": 188
+  },
+  {
+   "date": "2026-12-10",
+   "active_kcal": 896
+  },
+  {
+   "date": "2026-12-11",
+   "active_kcal": 323
+  },
+  {
+   "date": "2026-12-12",
+   "active_kcal": 678
+  },
+  {
+   "date": "2026-12-13",
+   "active_kcal": 732
+  },
+  {
+   "date": "2026-12-14",
+   "active_kcal": 45
+  },
+  {
+   "date": "2026-12-15",
+   "active_kcal": 702
+  },
+  {
+   "date": "2026-12-16",
+   "active_kcal": 624
+  },
+  {
+   "date": "2026-12-17",
+   "active_kcal": 105
+  },
+  {
+   "date": "2026-12-18",
+   "active_kcal": 907
+  },
+  {
+   "date": "2026-12-19",
+   "active_kcal": 343
+  },
+  {
+   "date": "2026-12-20",
+   "active_kcal": 122
+  },
+  {
+   "date": "2026-12-21",
+   "active_kcal": 758
+  },
+  {
+   "date": "2026-12-22",
+   "active_kcal": 697
+  }
+ ]
+}

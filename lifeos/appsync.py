@@ -4,7 +4,7 @@ The artifact (a claude.ai page) stores:
   app/state        plan for this week, habit config, targets, goals, values   (repo -> app)
   books/<id>       one document per book                                    (both ways)
   logs/<date>      one document per day: habits, sessions, reflection,       (both ways)
-                   rest_day, sleep, activities, diet
+                   rest_day, sleep, activities, diet, burn
 
 `export_*` build documents to write with the artifact db tools; `merge_app_logs` and
 `merge_app_books` fold what the app saved back into data/logs and data/books.yaml.
@@ -15,7 +15,7 @@ import json
 import re
 from datetime import date, timedelta
 
-from . import plan as planmod, store
+from . import habits, plan as planmod, store
 
 
 def book_id(title: str) -> str:
@@ -40,6 +40,8 @@ def export_state(start: date | None = None) -> dict:
         "core": cfg["core"],
         "focus_pool": cfg["focus_pool"],
         "sleep": prof.get("sleep", {}),
+        "marks": prof.get("marks", {}),
+        "rest_kcal": habits.rest_kcal(prof.get("body", {}), store.today()),
         "nutrition": prof.get("nutrition", {}),
         "values": prof.get("values", []),
         "goals_status": g.get("status", "draft"),
@@ -58,7 +60,7 @@ def export_logs(since: date, until: date | None = None) -> dict[str, dict]:
     out, d = {}, since
     while d <= until:
         lg = store.load_log(d)
-        if any(lg.get(k) for k in ("habits", "sleep", "activities", "diet")) or lg.get("rest_day"):
+        if any(lg.get(k) for k in ("habits", "sleep", "activities", "diet", "burn")) or lg.get("rest_day"):
             out[d.isoformat()] = _jsonable(lg)
         d += timedelta(days=1)
     return out
@@ -111,6 +113,10 @@ def merge_app_logs(items: list[dict]) -> list[str]:
                 log[k] = doc[k]
         if doc.get("activities") and not log.get("activities"):
             log["activities"] = doc["activities"]
+        if doc.get("burn"):
+            old = (log.get("burn") or {}).get("active_kcal") or 0
+            if doc["burn"].get("active_kcal", 0) >= old:
+                log["burn"] = doc["burn"]
         store.save_log(log)
         days.append(d.isoformat())
     return days

@@ -3,21 +3,21 @@
 # weighted by priority) and gives them a weekly target. Pin one with `pinned: true`.
 core:
   - id: sleep
-    name: "Bed by 22:00, up by wake target"
+    name: "Up by 5:05, asleep before 10:15"
     source: coros
   - id: training
     name: "Train (30+ min) or planned rest"
     source: strava
   - id: meditation
-    name: "Meditate 10+ min"
-    source: manual
-    min_minutes: 10
-  - id: reading
-    name: "Read 20+ min"
+    name: "Meditate 20+ min"
     source: manual
     min_minutes: 20
+  - id: reading
+    name: "Read 25+ min"
+    source: manual
+    min_minutes: 25
   - id: diet
-    name: "Within nutrition plan"
+    name: "Eat less than I burn"
     source: fuel
 
 focus_pool:

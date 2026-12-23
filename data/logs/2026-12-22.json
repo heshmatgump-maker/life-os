@@ -48,5 +48,9 @@
       }
     ]
   },
-  "rest_day": false
+  "rest_day": false,
+  "burn": {
+    "active_kcal": 697,
+    "source": "coros"
+  }
 }

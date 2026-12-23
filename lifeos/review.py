@@ -7,6 +7,7 @@ from statistics import mean
 from . import habits, store
 
 MARK = {True: "✓", False: "✗", None: "·"}
+LEVEL_MARK = {"full": "✓✓", "part": "✓", "miss": "✗", None: "·"}
 
 
 def _avg_time(values: list[str], bed: bool = False) -> str | None:
@@ -25,6 +26,7 @@ def week_stats(start: date) -> dict:
     core_ids = [h["id"] for h in cfg.get("core", [])]
 
     grid = {lg["date"]: habits.core_status(lg, plan) for lg in logs}
+    levels = {lg["date"]: habits.core_levels(lg, plan) for lg in logs}
     core_rate = {}
     for hid in core_ids:
         vals = [grid[d][hid] for d in grid]
@@ -77,6 +79,7 @@ def week_stats(start: date) -> dict:
         "week_start": start.isoformat(),
         "wake_target": plan.get("wake_target") or store.profile().get("sleep", {}).get("wake_target"),
         "grid": grid,
+        "levels": levels,
         "core_rate": core_rate,
         "missed_twice": missed_twice,
         "unlogged": unlogged,
@@ -124,10 +127,10 @@ def render_markdown(s: dict) -> str:
     lines += ["## Core habits", "", "| Habit | " + " | ".join(labels) + " | Done |",
               "|---|" + "---|" * len(days) + "---|"]
     for hid in core_ids:
-        row = [MARK[s["grid"][d][hid]] for d in days]
+        row = [LEVEL_MARK[s["levels"][d][hid]] for d in days]
         r = s["core_rate"][hid]
         lines.append(f"| {hid} | " + " | ".join(row) + f" | {r['done']}/7 |")
-    lines.append("")
+    lines += ["", "✓✓ fully done, ✓ partly done, ✗ missed, · no data", ""]
     if s["missed_twice"]:
         lines.append(f"**Missed twice in a row:** {', '.join(s['missed_twice'])}. Plan a 2-minute version.")
         lines.append("")
