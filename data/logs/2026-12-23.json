@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-23",
+  "sleep": null,
+  "activities": [],
+  "diet": null,
+  "habits": {
+    "reading": {
+      "done": true,
+      "minutes": 14,
+      "sessions": [
+        {
+          "book": "Man's Search for Meaning",
+          "minutes": 14,
+          "mood": "OK",
+          "start": "05:18"
+        }
+      ]
+    }
+  },
+  "reflection": {
+    "morning": {
+      "feel": "Greatful that I used the 5 sec rules to wake up from sleep",
+      "next": "Keep the bed time to be 10 max",
+      "top3": [
+        "Not open youtube or x",
+        "Spend first hour with total focus in one task so my brain get triggered and involved.",
+        "Be mindful"
+      ]
+    },
+    "evening": null,
+    "checkpoints": []
+  },
+  "rest_day": false
+}

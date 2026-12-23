@@ -22,9 +22,33 @@
     "protein_g": 141,
     "source": "fuel"
   },
-  "habits": {},
+  "habits": {
+    "deep_work": {
+      "done": true
+    },
+    "italian": {
+      "done": true
+    },
+    "meditation": {
+      "done": true,
+      "minutes": 10,
+      "sessions": []
+    },
+    "reading": {
+      "done": true,
+      "minutes": 5
+    }
+  },
   "reflection": {
-    "morning": null,
+    "morning": {
+      "feel": "I feel greatful that I woke up early and did read one page and went to the swimming",
+      "next": "Sleep early today and prepare my stuff to work tomorrow from office",
+      "top3": [
+        "1.Focus on work, plan the tasks head and route of working. Work 8 hours",
+        "2. Meditation for 30 mins",
+        "3. Read for 20 min"
+      ]
+    },
     "evening": null,
     "checkpoints": []
   },

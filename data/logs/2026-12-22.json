@@ -18,19 +18,29 @@
     }
   ],
   "diet": {
-    "kcal": 1972,
-    "protein_g": 136,
+    "kcal": 1888,
+    "protein_g": 146,
     "source": "fuel"
   },
   "habits": {
     "reading": {
       "done": true,
-      "minutes": 15
+      "minutes": 15,
+      "sessions": []
+    },
+    "meditation": {
+      "done": true,
+      "minutes": 10
     }
   },
   "reflection": {
     "morning": null,
-    "evening": null,
+    "evening": {
+      "action": "Make frictions for you tube and x , close x and make 12min time for youtube",
+      "felt": "I felt emotionally when I scrolled videos for Mohamed Mounier farewelling him",
+      "needed": "Stop opening social media,  it's so addictive and it's hard to close and they made it and tailored to be like this , each click drives you to a stream you can close.",
+      "where": "In my head and my chest"
+    },
     "checkpoints": [
       {
         "feel": "I feel grateful",
