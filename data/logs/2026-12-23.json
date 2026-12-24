@@ -1,6 +1,12 @@
 {
   "date": "2026-12-23",
-  "sleep": null,
+  "sleep": {
+    "asleep_min": 367,
+    "bed": "22:43",
+    "score": 66,
+    "source": "coros",
+    "wake": "05:12"
+  },
   "activities": [
     {
       "id": "21439460533",
@@ -9,11 +15,19 @@
       "minutes": 30,
       "distance_km": 0,
       "source": "strava"
+    },
+    {
+      "id": "21446536230",
+      "start": "19:41",
+      "sport": "WeightTraining",
+      "minutes": 54,
+      "distance_km": 0,
+      "source": "strava"
     }
   ],
   "diet": {
-    "kcal": 1803,
-    "protein_g": 145,
+    "kcal": 1895,
+    "protein_g": 153,
     "source": "fuel"
   },
   "habits": {
@@ -28,6 +42,22 @@
           "start": "05:18"
         }
       ]
+    },
+    "english": {
+      "done": true
+    },
+    "italian": {
+      "done": true
+    },
+    "listening": {
+      "done": true
+    },
+    "meditation": {
+      "done": true,
+      "minutes": 10
+    },
+    "mobility": {
+      "done": true
     }
   },
   "reflection": {
@@ -41,11 +71,16 @@
       ]
     },
     "evening": null,
-    "checkpoints": []
+    "checkpoints": [
+      {
+        "feel": "I am greatful that I trained twice today and I waked up at 5am and went back to cycling",
+        "time": "20:49"
+      }
+    ]
   },
   "rest_day": false,
   "burn": {
-    "active_kcal": 318,
+    "active_kcal": 766,
     "source": "coros"
   }
 }
