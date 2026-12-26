@@ -83,8 +83,9 @@ nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke:var(--gold)}
 .lt textarea::placeholder{color:#9fb8b4}
 /* week grid */
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:6px 2px;text-align:center}
-td:first-child,th:first-child{text-align:left;padding-left:0}
+th,td{padding:6px 0;text-align:center}
+td:first-child,th:first-child{text-align:left}
+.days{margin-top:8px;table-layout:fixed}.days td,.days th{text-align:center}
 td.c{font-weight:800}
 .dot{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-weight:800;font-style:normal;font-size:14px}
 .full{background:#176b4c;color:#fff}.part{background:#a8e0c1;color:#0f3d2b}.dot.miss{color:var(--miss)}.dot.none{color:var(--mute)}
@@ -98,6 +99,7 @@ td.c{font-weight:800}
 .bsel{border:1px solid var(--line);background-color:var(--soft);color:var(--ink);border-radius:12px;padding:8px 10px;min-height:44px;font:inherit;font-size:16px;width:100%}
 .bsel option,.bsel optgroup{background:var(--card);color:var(--ink)}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.pick label{font-size:14px;color:var(--mute)}.pick .bsel{margin-top:4px;padding:8px 2px 8px 10px;text-overflow:ellipsis}
+.daydot{border:0;background:none;padding:0;width:100%;min-height:44px;font:inherit;color:inherit}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .book{border-top:1px solid var(--line);padding:6px 0}.book[open]{padding-bottom:14px}.book summary::after{content:"";flex:none;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px}.book[open] summary::after{transform:rotate(-135deg)}
 .lt .ask{color:#eef4f2;font-weight:600;font-size:15px;margin:16px 0 0}.lt .pick{text-align:left}.lt .pick label{color:#b5cbc7}.lt .bsel{background-color:#24474f;border-color:rgba(255,255,255,.22);color:#eef4f2}
@@ -315,36 +317,25 @@ function renderHeader() {
 
 /* ---------- today ---------- */
 /* ---------- where time goes ---------- */
-/* drift: [{time, minutes, cue}] on the day it happened. bed: {in, out} sits on the wake-up day, like the watch's sleep. */
+/* drift: [{time, minutes, cue}] on the day it happened */
 const CUES = ['Opened it for AI', 'Bored', 'Tired', 'Stressed', 'Putting off a task', 'In bed'];
 const drift = (d) => log(d).drift || [];
 const driftMin = (d) => drift(d).reduce((a, x) => a + (x.minutes || 0), 0);
-const gap = (from, to) => { const a = toMin(from), b = toMin(to); if (a == null || b == null) return null; const g = (b - a + 1440) % 1440; return g <= 300 ? g : g >= 1410 ? 0 : null; };
-function bedGaps(d) { const b = log(d).bed || {}, s = log(d).sleep || {}; return { settle: gap(b.in, s.bed), lie: gap(s.wake, b.out) }; }
 const dur = (m) => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + m % 60 + ' min' : ''}` : m + ' min';
-const setBed = (d, patch, msg) => { saveLog(d, { bed: { ...(log(d).bed || {}), ...patch } }); flash(msg); };
 function renderLeaks() {
  const d = S.day, now = d === today(), list = drift(d), last = list[list.length - 1];
- const b = log(d).bed || {}, g = bedGaps(d), hour = +hm(new Date()).slice(0, 2), tonight = (log(addDays(d, 1)).bed || {}).in;
- const night = [g.settle != null ? `${dur(g.settle)} to fall asleep` : '', g.lie != null ? `${dur(g.lie)} in bed after waking` : ''].filter(Boolean).join(' · ');
- const btns = now ? [hour >= 17 || hour < 5 ? '<button class="chip go" data-bed="in">I\'m in bed now</button>' : '', hour >= 3 && hour < 17 && !b.out ? '<button class="chip go" data-bed="out">I\'m out of bed</button>' : ''].join('') : '';
  $('leaks').innerHTML = `<div class="row" style="display:block"><div class="name">Lost in the phone</div>
    <div class="sub">${list.length ? `${dur(driftMin(d))} ${now ? 'today' : 'that day'}` : 'YouTube or scrolling that went longer than you meant'}</div>
    <div class="chips">${[10, 20, 40, 60].map(m => `<button class="chip" data-drift="${m}">+${m}</button>`).join('')}${last ? '<button class="chip" data-driftundo="1">Undo last</button>' : ''}</div>
-   ${last ? `<div class="sub" style="margin-top:12px">What started the last one${last.time ? ` (${esc(last.time)}, ${dur(last.minutes)})` : ''}?</div><div class="chips">${CUES.map(c => `<button class="chip ${last.cue === c ? 'on' : ''}" data-cue="${c}" aria-pressed="${last.cue === c}">${c}</button>`).join('')}</div>` : ''}</div>
-  <div class="row" style="display:block"><div class="name">Awake in bed</div>
-   <div class="sub">${night || 'Your watch knows when you slept. Add when you got in and out of bed.'}</div>
-   ${btns ? `<div class="chips">${btns}</div>` : ''}${now && tonight ? `<div class="sub" style="margin-top:8px">Tonight: in bed at ${esc(tonight)}</div>` : ''}
-   <div class="pick"><label>Got into bed<input type="time" class="bsel" data-bedt="in" value="${esc(b.in || '')}"></label><label>Got out of bed<input type="time" class="bsel" data-bedt="out" value="${esc(b.out || '')}"></label></div></div>`;
+   ${last ? `<div class="sub" style="margin-top:12px">What started the last one${last.time ? ` (${esc(last.time)}, ${dur(last.minutes)})` : ''}?</div><div class="chips">${CUES.map(c => `<button class="chip ${last.cue === c ? 'on' : ''}" data-cue="${c}" aria-pressed="${last.cue === c}">${c}</button>`).join('')}</div>` : ''}</div>`;
 }
 function weekLeaks(days) {
  const all = days.flatMap(drift), total = all.reduce((a, x) => a + x.minutes, 0), n = days.filter(d => drift(d).length).length;
- const mean = (k) => { const v = days.map(d => bedGaps(d)[k]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, x) => a + x, 0) / v.length) : null; };
  const top = (f) => { const c = {}; all.forEach(x => { const k = f(x); if (k) c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
- const settle = mean('settle'), lie = mean('lie'); if (!all.length && settle == null && lie == null) return '';
+ if (!all.length) return '';
  const cue = top(x => x.cue), part = top(x => { const h = parseInt(x.time, 10); return isNaN(h) ? null : h < 5 || h >= 21 ? 'late at night' : h < 12 ? 'in the morning' : h < 17 ? 'in the afternoon' : 'in the evening'; });
  const lines = [cue && cue[1] > 1 && `Most common start: ${esc(cue[0])} (${cue[1]} of ${all.length})`, part && part[1] > 1 && `Most often ${part[0]} (${part[1]} of ${all.length})`].filter(Boolean);
- return `<div class="card"><h2>Where time went</h2><div class="kpis"><div><b>${all.length ? dur(total) : '–'}</b><span class="sub">phone, ${n} ${n === 1 ? 'day' : 'days'}</span></div><div><b>${settle == null ? '–' : dur(settle)}</b><span class="sub">avg to fall asleep</span></div><div><b>${lie == null ? '–' : dur(lie)}</b><span class="sub">avg in bed after waking</span></div></div>${lines.length ? `<ul class="list">${lines.map(l => `<li>${l}</li>`).join('')}</ul>` : ''}</div>`;
+ return `<div class="card"><h2>Where time went</h2><div class="big">${dur(total)}</div><div class="sub">lost in the phone, on ${n} ${n === 1 ? 'day' : 'days'}</div>${lines.length ? `<ul class="list">${lines.map(l => `<li>${l}</li>`).join('')}</ul>` : ''}</div>`;
 }
 function renderToday() {
  renderLeaks();
@@ -421,7 +412,7 @@ function renderWeek() {
  const focusHtml = foc.map(f => {
   const p = pool().find(x => x.id === f.id) || f;
   const v = days.reduce((a, x) => a + (p.unit === 'minutes' ? minutes(x, f.id) : (hab(x, f.id).done ? 1 : 0)), 0);
-  return `<div style="margin-top:8px"><div class="name">${esc(f.name)}</div><div class="sub">${v} of ${esc(f.weekly_target)} ${esc(f.unit)}</div><div class="bar"><i style="width:${Math.min(100, 100 * v / (f.weekly_target || 1))}%"></i></div>${p.unit === 'minutes' ? '' : `<table style="margin-top:8px"><thead><tr>${days.map(x => `<th>${pretty(x).slice(0, 2)}</th>`).join('')}</tr></thead><tbody><tr>${days.map(x => { const h = hab(x, f.id), st = h.done ? 'full' : h.slipped ? 'miss' : 'none'; return `<td class="c"><span class="dot ${st}" role="img" aria-label="${SAY[st]}">${MARK[st] || '·'}</span></td>`; }).join('')}</tr></tbody></table>`}</div>`;
+  return `<div style="margin-top:8px"><div class="name">${esc(f.name)}</div><div class="sub">${v} of ${esc(f.weekly_target)} ${esc(f.unit)}</div><div class="bar"><i style="width:${Math.min(100, 100 * v / (f.weekly_target || 1))}%"></i></div>${p.unit === 'minutes' ? '' : `<table class="days"><thead><tr>${days.map(x => `<th>${pretty(x).slice(0, 2)}</th>`).join('')}</tr></thead><tbody><tr>${days.map(x => { const h = hab(x, f.id), st = h.done ? 'full' : h.slipped ? 'miss' : 'none'; return `<td class="c"><button class="daydot" data-day="${x}" data-cycle="${f.id}" ${x > t ? 'disabled' : ''} aria-label="${esc(pretty(x))}: ${h.done ? 'kept' : h.slipped ? 'slipped' : 'not marked'}"><span class="dot ${st}">${MARK[st] || '·'}</span></button></td>`; }).join('')}</tr></tbody></table><div class="sub">Tap a day: once for kept, twice for slipped</div>`}</div>`;
  }).join('');
  $('week').innerHTML = `
   <div class="card"><h2>Week of ${esc(pretty(ws))}</h2>
@@ -562,10 +553,10 @@ document.addEventListener('click', (e) => {
  else if (b.dataset.clear) undoLast(d, b.dataset.clear);
  else if (b.dataset.kept) { const on = !hab(d, b.dataset.kept).done; setHabit(d, b.dataset.kept, { ...hab(d, b.dataset.kept), done: on, slipped: false }, on ? 'Kept it ✓' : 'Cleared'); }
  else if (b.dataset.slipped) { const on = !hab(d, b.dataset.slipped).slipped; setHabit(d, b.dataset.slipped, { ...hab(d, b.dataset.slipped), done: false, slipped: on }, on ? 'Noted. Tomorrow is a fresh day' : 'Cleared'); }
+ else if (b.dataset.cycle) { const x = b.dataset.day, id = b.dataset.cycle, h = hab(x, id); setHabit(x, id, { ...h, done: !h.done && !h.slipped, slipped: !!h.done }, h.done ? 'Slipped' : h.slipped ? 'Cleared' : 'Kept it ✓'); }
  else if (b.dataset.drift) { saveLog(d, { drift: [...drift(d), { ...(d === today() ? { time: hm(new Date()) } : {}), minutes: +b.dataset.drift }] }); flash('Noticed. That\'s the first step ✓'); }
  else if (b.dataset.driftundo) { saveLog(d, { drift: drift(d).slice(0, -1) }); flash('Took it back'); }
  else if (b.dataset.cue) { const l = drift(d), x = l[l.length - 1]; saveLog(d, { drift: [...l.slice(0, -1), { ...x, cue: x.cue === b.dataset.cue ? null : b.dataset.cue }] }); }
- else if (b.dataset.bed) { const t = hm(new Date()); if (b.dataset.bed === 'in') setBed(+t.slice(0, 2) >= 17 ? addDays(today(), 1) : today(), { in: t }, 'Good night. Phone away now ✓'); else setBed(today(), { out: t }, 'Up and out ✓'); }
  else if (b.dataset.timer) { Timer.preset(b.dataset.timer); location.hash = 'timer'; }
  else if (b.dataset.finish) setBookStatus(b.dataset.finish, 'finished');
  else if (b.dataset.bset) setBookStatus(b.dataset.bset, b.dataset.to, 'way' in b.dataset ? splitWays(b.dataset.way) : undefined);
@@ -573,7 +564,6 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => {
  const i = e.target, d = S.day;
  if (i.dataset.done) setHabit(d, i.dataset.done, { ...hab(d, i.dataset.done), done: i.checked }, i.checked ? 'Done ✓' : 'Unticked');
- if (i.dataset.bedt) setBed(d, { [i.dataset.bedt]: i.value || null }, 'Saved ✓');
  if ('rest' in i.dataset) saveLog(d, { rest_day: i.checked });
  if (i.dataset.bstatus) setBookStatus(i.dataset.bstatus, i.value);
  if (i.dataset.bways) saveBook(i.dataset.bways, { before: splitWays(i.value) }, 'Updated ✓');

@@ -175,13 +175,11 @@ def test_app_is_source_of_truth_for_minutes_and_book_history(lifeos):
 def test_time_leaks_from_app_to_review(lifeos):
     from lifeos import appsync, review, store
     appsync.merge_app_logs([
-        {"date": "2026-12-14", "sleep": {"bed": "00:10", "wake": "05:20"}, "bed": {"in": "23:30", "out": "05:50"},
-         "drift": [{"time": "21:30", "minutes": 40, "cue": "Bored"}, {"minutes": 20}]},
-        {"date": "2026-12-15", "sleep": {"bed": "22:00", "wake": "06:00"}, "bed": {"in": "22:05", "out": "14:00"}}])
+        {"date": "2026-12-14", "drift": [{"time": "21:30", "minutes": 40, "cue": "Bored"}, {"minutes": 20}]},
+        {"date": "2026-12-15"}])
     lk = review.time_leaks([store.load_log(date(2026, 12, d)) for d in (14, 15)])
     assert (lk["drift_min"], lk["drift_count"], lk["drift_days"]) == (60, 2, 1)
     assert lk["cues"] == [("Bored", 1)]
-    assert lk["avg_settle_min"] == 20 and lk["avg_lie_in_min"] == 30  # the 14:00 tap is a forgotten one
     appsync.merge_app_logs([{"date": "2026-12-14", "drift": []}])  # undone in the app
     assert store.load_log(date(2026, 12, 14))["drift"] == []
 

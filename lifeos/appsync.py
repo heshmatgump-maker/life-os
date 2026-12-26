@@ -60,7 +60,7 @@ def export_logs(since: date, until: date | None = None) -> dict[str, dict]:
     out, d = {}, since
     while d <= until:
         lg = store.load_log(d)
-        if any(lg.get(k) for k in ("habits", "sleep", "activities", "diet", "burn", "drift", "bed")) or lg.get("rest_day"):
+        if any(lg.get(k) for k in ("habits", "sleep", "activities", "diet", "burn", "drift")) or lg.get("rest_day"):
             out[d.isoformat()] = _jsonable(lg)
         d += timedelta(days=1)
     return out
@@ -97,9 +97,8 @@ def merge_app_logs(items: list[dict]) -> list[str]:
         for k in ("sleep", "diet"):
             if doc.get(k) and not log.get(k):
                 log[k] = doc[k]
-        for k in ("drift", "bed"):
-            if k in doc:
-                log[k] = doc[k]
+        if "drift" in doc:
+            log["drift"] = doc["drift"]
         if doc.get("activities") and not log.get("activities"):
             log["activities"] = doc["activities"]
         if doc.get("burn"):

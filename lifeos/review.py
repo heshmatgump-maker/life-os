@@ -110,29 +110,15 @@ def week_stats(start: date) -> dict:
     }
 
 
-def _gap(start: str | None, end: str | None) -> int | None:
-    """Minutes from one clock time to the next; same limits as gap() in the app."""
-    if not start or not end:
-        return None
-    (h1, m1), (h2, m2) = (map(int, t.split(":")[:2]) for t in (start, end))
-    g = (h2 * 60 + m2 - h1 * 60 - m1) % 1440
-    return g if g <= 300 else 0 if g >= 1410 else None
-
-
 def time_leaks(logs: list[dict]) -> dict:
-    """Phone drift and time awake in bed. `bed` sits on the wake-up day, like the watch's sleep."""
+    """Phone time that ran on, and what started it."""
     drifts = [x for lg in logs for x in lg.get("drift") or []]
-    beds = [(lg.get("bed") or {}, lg.get("sleep") or {}) for lg in logs]
-    settle = [g for b, s in beds if (g := _gap(b.get("in"), s.get("bed"))) is not None]
-    lie = [g for b, s in beds if (g := _gap(s.get("wake"), b.get("out"))) is not None]
     return {
         "drift_min": sum(x.get("minutes") or 0 for x in drifts),
         "drift_count": len(drifts),
         "drift_days": sum(1 for lg in logs if lg.get("drift")),
         "cues": Counter(x["cue"] for x in drifts if x.get("cue")).most_common(),
         "times": sorted(x["time"] for x in drifts if x.get("time")),
-        "avg_settle_min": round(mean(settle)) if settle else None,
-        "avg_lie_in_min": round(mean(lie)) if lie else None,
     }
 
 
@@ -178,13 +164,9 @@ def render_markdown(s: dict) -> str:
               f"bed {sl['avg_bed'] or '-'}, asleep {sl['avg_asleep_h'] or '-'} h, score {sl['avg_score'] or '-'} "
               f"({sl['nights']} nights)", ""]
     lk = s["leaks"]
-    if lk["drift_count"] or lk["avg_settle_min"] is not None or lk["avg_lie_in_min"] is not None:
-        def mins(v):
-            return "-" if v is None else f"{v} min"
+    if lk["drift_count"]:
         lines += ["## Where time went", "",
-                  f"- Phone drift: {lk['drift_min']} min in {lk['drift_count']} times over {lk['drift_days']} days",
-                  f"- Awake in bed: {mins(lk['avg_settle_min'])} to fall asleep, "
-                  f"{mins(lk['avg_lie_in_min'])} after waking (averages)"]
+                  f"- Phone drift: {lk['drift_min']} min in {lk['drift_count']} times over {lk['drift_days']} days"]
         if lk["cues"]:
             lines.append("- Started by: " + ", ".join(f"{c} ({n})" for c, n in lk["cues"]))
         if lk["times"]:
