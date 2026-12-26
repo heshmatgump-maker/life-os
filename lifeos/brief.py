@@ -33,7 +33,7 @@ def morning(d: date | None = None) -> str:
     if day.get("note"):
         lines.append(f"Note: {day['note']}")
     lines.append(f"Wake target this week {p.get('wake_target')}, in bed by {p.get('bed_by')}.")
-    lines += ["", "Core 5: sleep, training, meditation 10, reading 20, diet."]
+    lines += ["", "Core 5: sleep, training, meditation 20, reading 25, diet."]
     for f in p.get("focus", []):
         h = pool.get(f["id"], f)
         done = sum(habits.focus_amount(lg, h) for lg in week_logs)

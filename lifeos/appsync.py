@@ -66,16 +66,6 @@ def export_logs(since: date, until: date | None = None) -> dict[str, dict]:
     return out
 
 
-def _merge_sessions(a: list, b: list) -> list:
-    seen, out = set(), []
-    for s in (a or []) + (b or []):
-        k = (s.get("start"), s.get("minutes"))
-        if k not in seen:
-            seen.add(k)
-            out.append(s)
-    return out
-
-
 def merge_app_logs(items: list[dict]) -> list[str]:
     """Fold app log documents into data/logs. The app is the source of truth for manual habits
     and reflections; watch/food data keep the repo's value when the app has none."""
@@ -89,10 +79,6 @@ def merge_app_logs(items: list[dict]) -> list[str]:
                 continue
             cur = log.setdefault("habits", {}).get(hid, {})
             merged = {**cur, **e}
-            if cur.get("minutes") or e.get("minutes"):
-                merged["minutes"] = max(cur.get("minutes") or 0, e.get("minutes") or 0)
-            if cur.get("sessions") or e.get("sessions"):
-                merged["sessions"] = _merge_sessions(cur.get("sessions"), e.get("sessions"))
             log["habits"][hid] = merged
         for hid in doc.get("removed") or []:
             (log.get("habits") or {}).pop(hid, None)
@@ -140,12 +126,12 @@ def merge_app_books(items: list[dict]) -> int:
                     notes.append(n)
             if notes:
                 b["notes"] = notes
-            for k in ("started", "finished"):
+            for k in ("started", "finished", "before"):
                 if doc.get(k):
                     b[k] = doc[k]
             if doc.get("verify") is False:
                 b.pop("verify", None)
         else:
-            books.append({k: v for k, v in doc.items() if k in ("title", "status", "format", "notes", "started", "finished")})
+            books.append({k: v for k, v in doc.items() if k in ("title", "status", "format", "notes", "started", "finished", "before")})
     store.save_books(books)
     return len(items)

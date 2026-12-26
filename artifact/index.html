@@ -95,7 +95,15 @@ td.c{font-weight:800}
 .kpis b{display:block;font-size:20px}
 .ms{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .ms .d{flex:none;width:64px;color:var(--mute);font-size:13px}
-.bsel{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:8px 10px;min-height:40px;font-size:14px;max-width:150px}
+.bsel{border:1px solid var(--line);background-color:var(--soft);color:var(--ink);border-radius:12px;padding:8px 10px;min-height:44px;font:inherit;font-size:16px;width:100%}
+.bsel option,.bsel optgroup{background:var(--card);color:var(--ink)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.pick label{font-size:14px;color:var(--mute)}.pick .bsel{margin-top:4px;padding:8px 2px 8px 10px;text-overflow:ellipsis}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.book{border-top:1px solid var(--line);padding:6px 0}.book[open]{padding-bottom:14px}.book summary::after{content:"";flex:none;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px}.book[open] summary::after{transform:rotate(-135deg)}
+.lt .ask{color:#eef4f2;font-weight:600;font-size:15px;margin:16px 0 0}.lt .pick{text-align:left}.lt .pick label{color:#b5cbc7}.lt .bsel{background-color:#24474f;border-color:rgba(255,255,255,.22);color:#eef4f2}
+.lt input{background:#24474f;border-color:rgba(255,255,255,.22);color:#eef4f2}.lt input::placeholder{color:#9fb8b4}
+.lt input[type=number]{width:90px;border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px;font-size:18px;text-align:center}
+[hidden]{display:none!important}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute)}
 .tag.done{background:var(--ok);color:#fff}.tag.doing{background:var(--gold);color:var(--goldink)}
 @media (prefers-reduced-motion:reduce){.breathe .orb{animation:none}.status{transition:none}}
@@ -127,7 +135,7 @@ td.c{font-weight:800}
 
  <section class="view" id="v-timer">
   <div class="lt" id="lt"></div>
-  <p class="sub" style="text-align:center;margin-top:12px">Turn your volume up for the bell. The timer keeps counting if you leave this tab.</p>
+  <p class="sub" style="text-align:center;margin-top:12px">Turn your media volume up for the bell. While a timed session runs, your phone shows it as playing audio: that is what lets the bell ring with the screen locked. It pauses music from other apps. In Listen, your audiobook keeps playing, so the bell only rings with the screen on: set the sleep timer in your audiobook app too.</p>
  </section>
 
  <section class="view" id="v-reflect">
@@ -179,7 +187,7 @@ const toMin = (t) => { if (!t) return null; const [h, m] = t.split(':').map(Numb
 const fmtMin = (m) => m == null ? '–' : `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
 
 const today = () => ymd(new Date());
-const S = { state: null, logs: {}, books: {}, day: today(), view: 'today', db: null, mcp: null, ready: false };
+const S = { state: null, logs: {}, books: {}, day: today(), view: 'today', logMode: 'reading', db: null, mcp: null, ready: false };
 
 /* fallback config until app/state loads */
 const DEFAULT_CORE = [
@@ -223,11 +231,15 @@ function saveLog(d, patch) {
 function setHabit(d, id, entry, msg) { saveLog(d, { habits: { [id]: entry } }); if (msg) flash(msg); }
 function addMinutes(d, id, m, session) {
  const cur = hab(d, id);
- const entry = { ...cur, minutes: (cur.minutes || 0) + m, done: true };
- if (session) entry.sessions = [...(cur.sessions || []), session];
+ const entry = { ...cur, minutes: (cur.minutes || 0) + m, done: true, sessions: [...(cur.sessions || []), session || { minutes: m }] };
  setHabit(d, id, entry, `+${m} min · ${labelOf(id)} ✓`);
 }
 const SHORT = { sleep: 'Sleep', training: 'Train', meditation: 'Meditate', reading: 'Read', diet: 'Diet', listening: 'Listen' };
+function undoLast(d, id) {
+ const cur = hab(d, id), list = cur.sessions || [], last = list[list.length - 1];
+ const left = last ? Math.max(0, (cur.minutes || 0) - last.minutes) : 0;
+ setHabit(d, id, { ...cur, minutes: left, done: left > 0, sessions: left ? list.slice(0, -1) : [] }, last ? `Took back ${last.minutes} min` : 'Cleared');
+}
 function labelOf(id) { if (SHORT[id]) return SHORT[id]; const h = core().concat(pool()).find(x => x.id === id); return h ? h.name.replace(/\s*\d+\+? ?min.*$/i, '').replace(/^Meditate$/, 'Meditation') : id; }
 
 /* ---------- status rules (same as the repo) ---------- */
@@ -311,9 +323,9 @@ function renderToday() {
    ctrl = `<label class="toggle"><input type="checkbox" data-rest ${L.rest_day ? 'checked' : ''}> Planned rest day</label>`;
   } else if (c.id === 'diet') detail = dietDetail(d);
   else {
-   const m = minutes(d, c.id), book = c.id === 'reading' ? activeBook('reading') : null;
-   detail = `${m} of ${c.min_minutes || 0} min` + (book ? ' · ' + esc(book.title) : '');
-   ctrl = `<div class="chips">${[5, 10, 20].map(x => `<button class="chip" data-add="${c.id}" data-m="${x}">+${x}</button>`).join('')}<button class="chip go" data-timer="${c.id}">Start timer</button>${m ? `<button class="chip" data-clear="${c.id}">Undo</button>` : ''}</div>`;
+   const isBook = c.id === 'reading', to = isBook ? S.logMode : c.id, m = minutes(d, to), heard = isBook ? minutes(d, 'listening') : 0;
+   detail = `${minutes(d, c.id)} of ${c.min_minutes || 0} min` + (heard ? ` · listened ${heard} min` : '');
+   ctrl = (isBook ? `<div class="pick"><select class="bsel" id="logMode" aria-label="Reading or listening">${opts(MODE_OPTS, to)}</select><select class="bsel" id="logBook" aria-label="Which book">${bookOptions(bookFor(to))}</select></div>` : '') + `<div class="chips">${[5, 10, 20].map(x => `<button class="chip" data-add="${to}" data-m="${x}">+${x}</button>`).join('')}<button class="chip go" data-timer="${to}">Start timer</button>${m ? `<button class="chip" data-clear="${to}">Undo last</button>` : ''}</div>`;
   }
   return `<div class="row"><span class="mark ${st}" role="img" aria-label="${SAY[st]}">${MARK[st]}</span><div class="grow"><div class="name">${esc(c.name)}</div><div class="sub">${detail}</div>${ctrl}</div></div>`;
  }).join('');
@@ -325,7 +337,7 @@ function renderToday() {
   const done = days.reduce((a, x) => a + (p.unit === 'minutes' ? minutes(x, f.id) : (hab(x, f.id).done ? 1 : 0)), 0);
   const pct = Math.min(100, Math.round(100 * done / (f.weekly_target || 1)));
   const ctrl = p.unit === 'minutes'
-   ? `<div class="chips">${[15, 30, 60].map(x => `<button class="chip" data-add="${f.id}" data-m="${x}">+${x}</button>`).join('')}${minutes(d, f.id) ? `<button class="chip" data-clear="${f.id}">Undo today</button>` : ''}</div>`
+   ? `<div class="chips">${[15, 30, 60].map(x => `<button class="chip" data-add="${f.id}" data-m="${x}">+${x}</button>`).join('')}${minutes(d, f.id) ? `<button class="chip" data-clear="${f.id}">Undo last</button>` : ''}</div>`
    : `<label class="toggle"><input type="checkbox" data-done="${f.id}" ${hab(d, f.id).done ? 'checked' : ''}> Done today</label>`;
   return `<div class="row" style="display:block"><div class="name">${esc(f.name)}</div><div class="sub">${done} of ${esc(f.weekly_target)} ${esc(f.unit)} this week</div><div class="bar"><i style="width:${pct}%"></i></div>${ctrl}</div>`;
  }).join('') : '<p class="sub">Claude sets two focus habits every Saturday.</p>';
@@ -396,42 +408,95 @@ function saveBook(id, patch, msg) {
  if (S.db) write('books/' + id, () => S.db.doc('books/' + id).update(patch));
  if (msg) flash(msg);
 }
-const STATUS_OPTS = [['finished', 'Finished'], ['reading', 'Reading now'], ['listening', 'Listening now'], ['queued', 'Want to read'], ['removed', 'Remove from list']];
-const statusSel = (b) => `<select class="bsel" data-bstatus="${esc(b.id)}" aria-label="Status of ${esc(b.title)}">${STATUS_OPTS.map(([v, l]) => `<option value="${v}" ${b.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+const STATUS_OPTS = [['reading', 'Reading'], ['listening', 'Listening'], ['queued', 'Up next'], ['finished', 'Finished'], ['removed', 'Remove from list']];
+const opts = (list, val) => list.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('');
+/* before = the ways this book was already finished: 'read', 'listened', both or none */
+const waysOf = (b) => b.before || (b.status === 'finished' ? [b.format === 'audio' ? 'listened' : 'read'] : []);
+const wayKey = (b) => ['read', 'listened'].filter(w => waysOf(b).includes(w)).join('+');
+const isActive = (b) => b.status === 'reading' || b.status === 'listening';
+const WAY_SAY = { read: 'Read', listened: 'Listened to', 'read+listened': 'Read and listened to' };
+function bookTags(b) {
+ const k = wayKey(b), out = [];
+ if (isActive(b)) out.push(`<span class="tag ${b.status === 'listening' ? 'done' : 'doing'}">${b.status === 'listening' ? 'Listening' : 'Reading'}${k ? ' again' : ''}</span>`);
+ if (b.status === 'finished') out.push(`<span class="tag">${WAY_SAY[k] || 'Finished'}</span>`);
+ else out.push(`<span class="tag">${k ? WAY_SAY[k] + ' before' : 'First time'}</span>`);
+ const n = (b.notes || []).length; if (n) out.push(`<span class="tag">${n} ${n === 1 ? 'note' : 'notes'}</span>`);
+ return `<div class="tags">${out.join('')}</div>`;
+}
+function bookBody(b) {
+ const done = b.status === 'finished';
+ const ways = [['read', done ? 'Read it' : 'Read before'], ['listened', done ? 'Listened to it' : 'Listened before'], ['read+listened', done ? 'Read and listened' : 'Read and listened before']];
+ if (!done) ways.unshift(['', 'First time']);
+ return `<ul class="list">${(b.notes || []).map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+  <form class="jot" data-note="${esc(b.id)}" style="margin-top:10px"><input type="text" placeholder="Add a key idea" aria-label="Key idea from ${esc(b.title)}" autocomplete="off"><button class="btn" type="submit">Add</button></form>
+  <div class="pick"><label>Now<select class="bsel" data-bstatus="${esc(b.id)}">${opts(STATUS_OPTS, b.status)}</select></label>
+  <label>${done ? 'How' : 'Before'}<select class="bsel" data-bways="${esc(b.id)}">${opts(ways, wayKey(b))}</select></label></div>`;
+}
+const openBooks = new Set();
+document.addEventListener('toggle', (e) => { const id = e.target.dataset && e.target.dataset.book; if (id) e.target.open ? openBooks.add(id) : openBooks.delete(id); }, true);
 function renderBooks() {
+ const root = $('books'), drafts = {}, focus = document.activeElement;
+ root.querySelectorAll('input[type=text]').forEach(i => { const f = i.closest('form'); drafts[f.dataset.note || f.id] = [i.value, i === focus]; });
  const all = bookList().filter(b => b.status !== 'removed').sort((a, b) => a.title.localeCompare(b.title));
- const active = all.filter(b => b.status === 'reading' || b.status === 'listening');
- const check = all.filter(b => b.verify);
- const queued = all.filter(b => b.status === 'queued' && !b.verify);
- const fin = all.filter(b => b.status === 'finished' && !b.verify);
- const row = (b, extra = '') => `<div class="row"><div class="grow"><div class="name">${esc(b.title)}</div><div class="sub">${b.format === 'audio' ? 'Audio' : 'Book'}</div></div><div class="chips" style="margin:0;flex:none;flex-direction:column;align-items:flex-end">${extra}${statusSel(b)}</div></div>`;
- $('books').innerHTML = active.map(b => `
-  <div class="card"><h2>${esc(b.title)}</h2><div class="sub">${b.status === 'listening' ? 'Listening' : 'Reading'}</div>
-   <ul class="list">${(b.notes || []).map(n => `<li>${esc(n)}</li>`).join('')}</ul>
-   <form class="jot" data-note="${esc(b.id)}" style="margin-top:10px"><input type="text" placeholder="Add a key idea" autocomplete="off"><button class="btn" type="submit">Add</button></form>
-   <div class="chips"><button class="chip" data-finish="${esc(b.id)}">Mark finished</button><button class="chip" data-bset="${esc(b.id)}" data-to="queued">Not reading now</button></div></div>`).join('') +
-  (check.length ? `<div class="card"><h2>Please check these</h2><div class="sub">I guessed these from your journal. Pick what's true and they move to the right list.</div>${check.map(b => `<div class="row" style="display:block"><div class="name">${esc(b.title)}</div><div class="chips"><button class="chip" data-bset="${esc(b.id)}" data-to="finished">I read it</button><button class="chip" data-bset="${esc(b.id)}" data-to="queued">Not yet</button><button class="chip" data-bset="${esc(b.id)}" data-to="removed">Remove</button></div></div>`).join('')}</div>` : '') +
-  `<div class="card"><h2>Want to read</h2>${queued.map(b => row(b, `<button class="chip" data-start="${esc(b.id)}">Start</button>`)).join('') || '<p class="sub">Nothing here yet.</p>'}</div>
-  <div class="card"><details><summary>Finished · ${fin.length} books</summary>${fin.map(b => row(b)).join('') || '<p class="sub">None yet.</p>'}</details></div>
+ const check = all.filter(b => b.verify), known = all.filter(b => !b.verify);
+ const fold = (b) => `<details class="book" data-book="${esc(b.id)}" ${openBooks.has(b.id) ? 'open' : ''}><summary><span class="grow"><span class="name">${esc(b.title)}</span>${bookTags(b)}</span></summary>${bookBody(b)}</details>`;
+ const group = (st) => known.filter(b => b.status === st);
+ root.innerHTML = known.filter(isActive).map(b => `<div class="card"><h2 style="margin-bottom:6px">${esc(b.title)}</h2>${bookTags(b)}${bookBody(b)}<button class="btn" data-finish="${esc(b.id)}">Mark finished</button></div>`).join('') +
+  (check.length ? `<div class="card"><h2>Please check these</h2><div class="sub">I guessed these from your journal. Pick what's true and they move to the right list.</div>${check.map(b => `<div class="row" style="display:block"><div class="name">${esc(b.title)}</div><div class="chips"><button class="chip" data-bset="${esc(b.id)}" data-to="finished" data-way="read">I read it</button><button class="chip" data-bset="${esc(b.id)}" data-to="finished" data-way="listened">I listened to it</button><button class="chip" data-bset="${esc(b.id)}" data-to="queued" data-way="">Not yet</button><button class="chip" data-bset="${esc(b.id)}" data-to="removed">Remove</button></div></div>`).join('')}</div>` : '') +
+  `<div class="card"><h2>Up next</h2>${group('queued').map(fold).join('') || '<p class="sub">Nothing here yet.</p>'}</div>
+  <div class="card"><h2>Finished</h2>${group('finished').map(fold).join('') || '<p class="sub">None yet.</p>'}</div>
   <form class="card" id="fBook"><h2>Add a book</h2>
    <label class="f" for="bTitle">Title</label><input type="text" id="bTitle" autocomplete="off">
-   <div class="chips" style="margin-top:10px"><select class="bsel" id="bFmt" aria-label="Format"><option value="read">Book</option><option value="audio">Audio</option></select>
-   <select class="bsel" id="bStat" aria-label="Status"><option value="finished">Finished</option><option value="reading">Reading now</option><option value="listening">Listening now</option><option value="queued" selected>Want to read</option></select></div>
+   <div class="pick"><label>Now<select class="bsel" id="bStat">${opts(STATUS_OPTS.slice(0, 4), 'queued')}</select></label>
+   <label>Before<select class="bsel" id="bWays">${opts([['', 'First time'], ['read', 'Read it'], ['listened', 'Listened to it'], ['read+listened', 'Read and listened']], '')}</select></label></div>
    <button class="btn" type="submit">Add book</button></form>`;
+ root.querySelectorAll('input[type=text]').forEach(i => { const f = i.closest('form'), d = drafts[f.dataset.note || f.id]; if (d) { i.value = d[0]; if (d[1]) i.focus({ preventScroll: true }); } });
 }
-function setBookStatus(id, st) {
- const patch = { status: st, verify: false };
- if ((st === 'reading' || st === 'listening') && !S.books[id].started) patch.started = today();
- if (st === 'finished' && !S.books[id].finished) patch.finished = today();
- saveBook(id, patch, st === 'removed' ? 'Removed' : 'Updated ✓');
+function setBookStatus(id, st, ways) {
+ const b = S.books[id], patch = { status: st, verify: false };
+ let before = ways || waysOf(b);
+ if (st === 'finished' && b.status !== 'finished' && !ways) {
+  const w = b.status === 'listening' ? 'listened' : b.status === 'reading' ? 'read' : null;
+  if (w && !before.includes(w)) before = [...before, w];
+  if (!before.length) before = [b.format === 'audio' ? 'listened' : 'read'];
+ }
+ patch.before = before;
+ if ((st === 'reading' || st === 'listening') && !isActive(b)) patch.started = today();
+ if (st === 'finished') patch.finished = today();
+ saveBook(id, patch, st === 'removed' ? 'Removed' : st === 'finished' ? 'Finished ✓' : 'Updated ✓');
 }
-function addBook(title, format, status) {
- const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'book';
- if (S.books[id]) { setBookStatus(id, status); return; }
- const doc = { title, format, status }; if (status === 'reading' || status === 'listening') doc.started = today();
+function addBook(title, status, ways) {
+ const id = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').normalize('NFKD').replace(/[^a-z0-9-]/g, c => c.codePointAt(0).toString(36)).slice(0, 60) || 'book';
+ if (S.books[id]) { setBookStatus(id, status, ways.length ? ways : undefined); return id; }
+ const doc = { title, status, format: status === 'listening' || (ways.length === 1 && ways[0] === 'listened') ? 'audio' : 'read', before: ways };
+ if (status === 'reading' || status === 'listening') doc.started = today();
+ if (status === 'finished' && !ways.length) doc.before = ['read'];
  S.books[id] = doc; renderBooks();
  if (S.db) write('books/' + id, () => S.db.doc('books/' + id).set(doc));
  flash('Book added ✓');
+ return id;
+}
+const splitWays = (v) => v ? v.split('+') : [];
+/* which book a session is for: the last one picked for that mode, else the one in progress */
+const lastBook = (() => { const K = 'lifeos_lastbook'; let m = {}; try { m = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) {}
+ return { get: (mode) => m[mode], set(mode, id) { m[mode] = id; try { localStorage.setItem(K, JSON.stringify(m)); } catch (e) {} } }; })();
+function bookFor(mode) {
+ const last = lastBook.get(mode), b = last && S.books[last];
+ if (b && b.status !== 'removed' && b.status !== 'finished') return last;
+ const a = activeBook(mode); return a ? a.id : '';
+}
+function bookOptions(val, allowNew) {
+ const all = bookList().filter(b => b.status !== 'removed').sort((a, b) => a.title.localeCompare(b.title));
+ const grp = (label, f) => { const l = all.filter(f); return l.length ? `<optgroup label="${label}">${opts(l.map(b => [b.id, b.title]), val)}</optgroup>` : ''; };
+ return `<option value="">Which book?</option>${grp('In progress', isActive)}${grp('Up next', b => b.status === 'queued')}${grp('Finished', b => b.status === 'finished')}${allowNew ? '<option value="__new">Add a new book…</option>' : ''}`;
+}
+const MODE_OPTS = [['reading', 'Reading'], ['listening', 'Listening']];
+/* a session on a book that wasn't in progress puts it in progress */
+function touchBook(id, mode, note) {
+ const b = S.books[id]; if (!b) return;
+ lastBook.set(mode, id);
+ if (!isActive(b)) setBookStatus(id, mode);
+ if (note) saveBook(id, { notes: [...(S.books[id].notes || []), note] });
 }
 
 /* ---------- goals ---------- */
@@ -450,18 +515,24 @@ function renderAll() { renderHeader(); renderToday(); renderReflect(); renderWee
 document.addEventListener('click', (e) => {
  const b = e.target.closest('button'); if (!b) return;
  const d = S.day;
- if (b.dataset.add) addMinutes(d, b.dataset.add, +b.dataset.m);
- else if (b.dataset.clear) setHabit(d, b.dataset.clear, { done: false, minutes: 0, sessions: [] }, 'Cleared');
+ if (b.dataset.add) {
+  const id = b.dataset.add, m = +b.dataset.m, book = b.closest('#core') && (id === 'reading' || id === 'listening') ? $('logBook').value : '';
+  if (book) touchBook(book, id);
+  addMinutes(d, id, m, { minutes: m, ...(book ? { book: S.books[book].title } : {}) });
+ }
+ else if (b.dataset.clear) undoLast(d, b.dataset.clear);
  else if (b.dataset.timer) { Timer.preset(b.dataset.timer); location.hash = 'timer'; }
- else if (b.dataset.finish) saveBook(b.dataset.finish, { status: 'finished', finished: today() }, 'Finished. Well done!');
- else if (b.dataset.bset) setBookStatus(b.dataset.bset, b.dataset.to);
- else if (b.dataset.start) { const fmt = S.books[b.dataset.start].format; saveBook(b.dataset.start, { status: fmt === 'audio' ? 'listening' : 'reading', started: today() }, 'Started'); }
+ else if (b.dataset.finish) setBookStatus(b.dataset.finish, 'finished');
+ else if (b.dataset.bset) setBookStatus(b.dataset.bset, b.dataset.to, 'way' in b.dataset ? splitWays(b.dataset.way) : undefined);
 });
 document.addEventListener('change', (e) => {
  const i = e.target, d = S.day;
  if (i.dataset.done) setHabit(d, i.dataset.done, { ...hab(d, i.dataset.done), done: i.checked }, i.checked ? 'Done ✓' : 'Unticked');
  if ('rest' in i.dataset) saveLog(d, { rest_day: i.checked });
  if (i.dataset.bstatus) setBookStatus(i.dataset.bstatus, i.value);
+ if (i.dataset.bways) saveBook(i.dataset.bways, { before: splitWays(i.value) }, 'Updated ✓');
+ if (i.id === 'logMode') { S.logMode = i.value; renderToday(); }
+ if (i.id === 'logBook') lastBook.set(S.logMode, i.value);
 });
 document.addEventListener('submit', (e) => {
  e.preventDefault(); const f = e.target;
@@ -469,8 +540,8 @@ document.addEventListener('submit', (e) => {
  else if (f.id === 'fCheck') { const v = $('cFeel').value.trim(); if (v) { checkpoint(v); $('cFeel').value = ''; } }
  else if (f.id === 'fMorning') { saveLog(S.day, { reflection: { ...(log(S.day).reflection || {}), morning: { feel: $('mFeel').value.trim(), top3: $('mTop').value.split('\n').map(x => x.trim()).filter(Boolean), next: $('mNext').value.trim() } } }); flash('Morning saved ✓'); }
  else if (f.id === 'fEvening') { saveLog(S.day, { reflection: { ...(log(S.day).reflection || {}), evening: { felt: $('eFelt').value.trim(), where: $('eWhere').value.trim(), needed: $('eNeed').value.trim(), action: $('eAct').value.trim() } } }); flash('Evening saved ✓'); }
- else if (f.id === 'fBook') { const t = $('bTitle').value.trim(); if (t) { addBook(t, $('bFmt').value, $('bStat').value); $('bTitle').value = ''; } }
- else if (f.dataset.note) { const inp = f.querySelector('input'), v = inp.value.trim(); if (v) { const b = S.books[f.dataset.note]; saveBook(f.dataset.note, { notes: [...(b.notes || []), v] }, 'Note saved ✓'); inp.value = ''; } }
+ else if (f.id === 'fBook') { const t = $('bTitle').value.trim(); if (t) { $('bTitle').value = ''; addBook(t, $('bStat').value, splitWays($('bWays').value)); } }
+ else if (f.dataset.note) { const inp = f.querySelector('input'), v = inp.value.trim(); if (v) { const b = S.books[f.dataset.note]; inp.value = ''; saveBook(f.dataset.note, { notes: [...(b.notes || []), v] }, 'Note saved ✓'); } }
 });
 $('prev').onclick = () => { S.day = addDays(S.day, -1); renderAll(); };
 $('next').onclick = () => { if (S.day < today()) { S.day = addDays(S.day, 1); renderAll(); } };
@@ -492,9 +563,12 @@ const Timer = (() => {
   reading: { label: 'Read', presets: [10, 20, 30, 45, 60], def: 20, noun: 'reading' },
   listening: { label: 'Listen', presets: [10, 20, 30, 45, 60], def: 30, noun: 'listening' }};
  const MOODS = ['Calm', 'OK', 'Restless', 'Sleepy', 'Inspired'];
+ const FEELS = ['Inspired', 'Motivated', 'Curious', 'Moved', 'Challenged', 'Not for me'];
+ const TAKES = ['Key idea', 'Something to try', 'Quote', 'Question'];
+ const isBook = (mode) => mode !== 'meditation';
  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
  const save = (s) => { try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch (e) {} mem = s; };
- let mem = load(), ui = { mode: 'meditation', target: 10, mood: null }, tid = null, actx = null, lock = null;
+ let mem = load(), ui = { mode: 'meditation', target: 10, mood: null, take: null, manual: false }, tid = null, actx = null, lock = null;
  const cur = () => mem;
  const fmt = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
  const elapsed = (s) => (s.pausedAt || Date.now()) - s.startedAt - (s.pausedTotal || 0);
@@ -508,65 +582,169 @@ const Timer = (() => {
     o.connect(v).connect(a.destination); o.start(t0); o.stop(t0 + dd + 0.1); }); }
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
  }
- async function wake(on) { try { if (on && 'wakeLock' in navigator && !lock) lock = await navigator.wakeLock.request('screen'); if (!on && lock) { await lock.release(); lock = null; } } catch (e) {} }
+ async function wake(on) {
+  try {
+   if (on && 'wakeLock' in navigator && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+   if (!on && lock) { await lock.release(); lock = null; }
+  } catch (e) {}
+ }
+ /* The bell. A locked phone freezes page timers but keeps playing media, so a timed session plays one
+    long near-silent sound file with the bell already recorded at the end. */
+ const SR = 8000, BELLS = 10.4;
+ let track = null, trackUrl = null, base = 0;
+ function ring(times, secs) {
+  const out = new Int16Array(Math.round(secs * SR)), P = [[196, .5, 7], [196.8, .25, 7], [541, .18, 4.5], [1058, .08, 2.5], [1745, .04, 1.6]];
+  for (let k = 0; k < times; k++) { const from = Math.round(k * 3.2 * SR);
+   for (const [f, g, d] of P) { const n = Math.min(out.length - from, Math.round(d * SR)), decay = Math.log(0.0001 / g) / d;
+    for (let i = 0; i < n; i++) { const t = i / SR; out[from + i] += 24000 * g * Math.min(1, t / 0.02) * Math.exp(decay * t) * Math.sin(2 * Math.PI * f * t); } } }
+  return out;
+ }
+ function bellFile(ms, opening) {
+  const total = Math.round(ms / 1000 * SR), first = opening && ms > 9000 ? ring(1, 7.1) : new Int16Array(0), end = ring(2, BELLS);
+  const quiet = new Int16Array(60 * SR); for (let i = 0; i < quiet.length; i++) quiet[i] = Math.random() * 80 - 40;
+  const parts = [first]; let left = total - first.length;
+  while (left > 0) { parts.push(left >= quiet.length ? quiet : quiet.subarray(0, left)); left -= quiet.length; }
+  parts.push(end);
+  const bytes = 2 * (total + end.length), h = new DataView(new ArrayBuffer(44)), str = (o, t) => [...t].forEach((c, i) => h.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); h.setUint32(4, 36 + bytes, true); str(8, 'WAVEfmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
+  h.setUint32(24, SR, true); h.setUint32(28, SR * 2, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); str(36, 'data'); h.setUint32(40, bytes, true);
+  return new Blob([h.buffer, ...parts], { type: 'audio/wav' });
+ }
+ function stopTrack() { if (track) { track.pause(); track.removeAttribute('src'); track.load(); } if (trackUrl) URL.revokeObjectURL(trackUrl); trackUrl = null; }
+ const trackOn = () => !!trackUrl && !track.paused && !track.ended;
+ async function startTrack(s, opening) {
+  stopTrack(); const e = elapsed(s), left = s.target * 60000 - e;
+  /* Playing our own track would pause the audiobook in the other app, so listening keeps the plain page bell. */
+  if (!s.target || left <= 0 || s.mode === 'listening') return false;
+  try {
+   if (!track) track = new Audio();
+   base = e; trackUrl = URL.createObjectURL(bellFile(left, opening)); track.src = trackUrl;
+   await track.play(); lockScreen(s); return true;
+  } catch (err) { console.warn('bell', err && err.name); stopTrack(); return false; }
+ }
+ function lockScreen(s) {
+  try {
+   const ms = navigator.mediaSession; if (!ms) return;
+   const b = isBook(s.mode) && S.books[s.book];
+   ms.metadata = new MediaMetadata({ title: `${MODES[s.mode].label} · ${s.target} min`, artist: b ? b.title : 'Life OS' });
+   ms.setActionHandler('pause', () => { const c = cur(); if (c && !c.pausedAt) togglePause(); });
+   ms.setActionHandler('play', () => { const c = cur(); if (c && c.pausedAt && !c.finishing) togglePause(); });
+  } catch (e) {}
+ }
+ function togglePause() {
+  const s = cur();
+  if (s.pausedAt) { s.pausedTotal += Date.now() - s.pausedAt; s.pausedAt = null; wake(true); startTrack(s, false); }
+  else { s.pausedAt = Date.now(); wake(false); stopTrack(); }
+  save(s); running();
+ }
+ document.addEventListener('visibilitychange', () => {
+  const s = cur(); if (document.visibilityState !== 'visible' || !s || s.pausedAt) return;
+  wake(true);
+  if (!trackUrl || track.ended || elapsed(s) >= s.target * 60000) return;
+  const at = (elapsed(s) - base) / 1000; if (Math.abs(track.currentTime - at) > 2) track.currentTime = at;
+  if (track.paused) track.play().catch(() => {});
+ });
+ /* book picker shared by the start screen and the log form */
+ const picker = (mode, val) => `<div class="pick"><label>I'm<select class="bsel" id="tMode">${opts(MODE_OPTS, mode)}</select></label><label>Book<select class="bsel" id="tBook">${bookOptions(val, true)}</select></label></div>
+  <input type="text" id="tNew" placeholder="Title of the new book" aria-label="Title of the new book" autocomplete="off" style="margin-top:8px" hidden>`;
+ function pickedBook(mode) {
+  const v = $('tBook') ? $('tBook').value : '';
+  if (v !== '__new') return v;
+  const t = $('tNew').value.trim(); return t ? addBook(t, mode, []) : '';
+ }
  function idle() {
-  clearInterval(tid);
+  clearInterval(tid); ui.manual = false;
   const m = MODES[ui.mode], d = today(), mins = minutes(d, ui.mode);
-  const book = ui.mode === 'meditation' ? null : activeBook(ui.mode);
   root.innerHTML = `<h3>${m.breathe ? 'Take a seat' : 'Time to ' + (ui.mode === 'reading' ? 'read' : 'listen')}</h3>
-   <div class="sub">${mins ? `Today: ${mins} min` : 'Nothing logged yet today'}${book ? ' · ' + esc(book.title) : ''}</div>
+   <div class="sub">${mins ? `Today: ${mins} min` : 'Nothing logged yet today'}</div>
    <div class="chips">${Object.entries(MODES).map(([k, v]) => `<button class="chip ${k === ui.mode ? 'on' : ''}" data-mode="${k}">${v.label}</button>`).join('')}</div>
+   ${isBook(ui.mode) ? `<div class="pick" style="grid-template-columns:1fr"><label>Book<select class="bsel" id="tBook">${bookOptions(bookFor(ui.mode), true)}</select></label></div><input type="text" id="tNew" placeholder="Title of the new book" aria-label="Title of the new book" autocomplete="off" style="margin-top:8px" hidden>` : ''}
    <div class="chips">${m.presets.map(p => `<button class="chip ${p === ui.target ? 'on' : ''}" data-t="${p}">${p}</button>`).join('')}<button class="chip ${ui.target === 0 ? 'on' : ''}" data-t="0" aria-label="Open session">∞</button></div>
    <div class="hint">${ui.target ? `${ui.target} minutes, a bowl rings at the end` : 'Open session, stop when you like'}</div>
-   <button class="btn" data-act="start">Begin</button>`;
+   <button class="btn" data-act="start">Begin</button>
+   <div class="chips"><button class="chip" data-act="manual">Log without the timer</button></div>`;
  }
  function running() {
   const s = cur(); if (!s) return idle();
-  const m = MODES[s.mode], R = 110, C = 2 * Math.PI * R;
-  root.innerHTML = `<h3>${m.label}</h3><div class="sub">${s.target ? s.target + ' min session' : 'Open session'}</div>
+  const m = MODES[s.mode], bk = isBook(s.mode) && S.books[s.book], R = 110, C = 2 * Math.PI * R;
+  root.innerHTML = `<h3>${m.label}</h3><div class="sub">${bk ? esc(bk.title) + ' · ' : ''}${s.target ? s.target + ' min session' : 'Open session'}</div>
    <div class="dial ${m.breathe && !s.pausedAt ? 'breathe' : ''}"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/><circle id="prog" cx="120" cy="120" r="${R}" fill="none" stroke="#e9b949" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
    <div class="orb"></div><div class="time"><span id="clock">0:00</span><small id="clbl"></small></div></div>
    <div class="hint">${s.pausedAt ? 'Paused' : m.breathe ? 'Breathe with the light: in as it grows, out as it fades' : 'Enjoy your book'}</div>
+   <div class="chips" id="bellOff" hidden><button class="chip on" data-act="bell">Turn the bell back on</button></div>
    <div class="pair"><button class="btn ghost" data-act="pause">${s.pausedAt ? 'Resume' : 'Pause'}</button><button class="btn" data-act="finish">Finish</button></div>
    <div class="chips"><button class="chip" data-act="cancel">Discard</button></div>`;
   const prog = $('prog'), clock = $('clock'), lbl = $('clbl');
   const tick = () => { const st = cur(); if (!st) return; const e = elapsed(st), T = st.target * 60000;
    if (T) { const over = e >= T; clock.textContent = over ? '+' + fmt(e - T) : fmt(T - e); lbl.textContent = over ? 'complete · keep going or finish' : 'remaining';
-    prog.setAttribute('stroke-dashoffset', C * (1 - Math.min(1, e / T))); if (over && !st.belled) { st.belled = true; save(st); bowl(2); } }
+    prog.setAttribute('stroke-dashoffset', C * (1 - Math.min(1, e / T))); 
+    if (over && !st.belled && !st.pausedAt) {
+     const heard = !!trackUrl && (track.ended || track.currentTime * 1000 + base >= T - 500), late = e - T > 20000;
+     if (heard || late || !trackOn()) { st.belled = true; save(st); if (!heard && !late) bowl(2); }
+    }
+    $('bellOff').hidden = over || st.mode === 'listening' || !!st.pausedAt || trackOn() || Date.now() - st.startedAt < 3000; }
    else { clock.textContent = fmt(e); lbl.textContent = 'elapsed'; prog.setAttribute('stroke-dashoffset', C * (1 - ((e / 60000) % 1))); } };
   tick(); clearInterval(tid); tid = setInterval(tick, 500);
  }
  function done() {
-  clearInterval(tid); const s = cur(); if (!s) return idle();
-  const mins = Math.max(1, Math.round(elapsed(s) / 60000)), reading = s.mode !== 'meditation';
-  root.innerHTML = `<h3>Well done</h3><div class="sub">${mins} min of ${MODES[s.mode].noun}</div>
-   <div class="chips">${MOODS.map(x => `<button class="chip ${ui.mood === x ? 'on' : ''}" data-mood="${x}">${x}</button>`).join('')}</div>
-   <textarea id="tnote" placeholder="${reading ? 'One idea worth keeping from the book (optional)' : 'What did you notice? (optional)'}"></textarea>
-   <button class="btn" data-act="save">Save ${mins} min</button><div class="chips"><button class="chip" data-act="back">Back to timer</button></div>`;
+  clearInterval(tid); const s = cur(); if (!s && !ui.manual) return idle();
+  const mode = s ? s.mode : ui.mode, book = isBook(mode), total = s ? Math.max(1, Math.round(elapsed(s) / 60000)) : ui.target || 20;
+  const over = s && s.target && total > s.target;
+  const chips = (list, key, val) => `<div class="chips">${list.map(x => `<button class="chip ${val === x ? 'on' : ''}" data-${key}="${x}" aria-pressed="${val === x}">${x}</button>`).join('')}</div>`;
+  root.innerHTML = `<h3>${s ? 'Well done' : 'Log a session'}</h3>
+   ${s ? '' : `<div class="chips">${Object.entries(MODES).map(([k, v]) => `<button class="chip ${k === mode ? 'on' : ''}" data-mmode="${k}">${v.label}</button>`).join('')}</div>`}
+   ${book ? picker(mode, s && s.book != null ? s.book : bookFor(mode)) : ''}
+   <p class="ask"><label>Minutes <input type="number" id="tMin" inputmode="numeric" min="1" max="600" value="${total}"></label></p>
+   ${over ? `<div class="chips"><button class="chip" data-min="${s.target}">Only the ${s.target} I planned</button></div>` : ''}
+   <p class="ask">${book ? 'How did the book make you feel?' : 'How was it?'}</p>${chips(book ? FEELS : MOODS, 'mood', ui.mood)}
+   ${book ? `<p class="ask">What did you take from it?</p>${chips(TAKES, 'take', ui.take)}` : ''}
+   <textarea id="tnote" aria-label="Note" placeholder="${book ? 'Write it in your own words (optional)' : 'What did you notice? (optional)'}"></textarea>
+   ${book ? '<div class="hint">Your note goes into this book\'s notes</div>' : ''}
+   <button class="btn" data-act="save">Save</button><div class="chips"><button class="chip" data-act="${s ? 'back' : 'cancel'}">${s ? 'Back to timer' : 'Cancel'}</button></div>`;
+  if (s && book) { const v = $('tBook'); if (!v.value) v.value = bookFor(mode); }
  }
+ root.addEventListener('change', (e) => {
+  const i = e.target, s = cur();
+  if (i.id === 'tBook') { $('tNew').hidden = i.value !== '__new'; if (i.value === '__new') $('tNew').focus(); else { const m = s ? s.mode : ui.mode; lastBook.set(m, i.value); if (s) { s.book = i.value; save(s); } } }
+  if (i.id === 'tMode') { if (s) { s.mode = i.value; save(s); } else { ui.mode = i.value; root.querySelectorAll('[data-mmode]').forEach(x => x.classList.toggle('on', x.dataset.mmode === ui.mode)); } }
+ });
  root.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
   if (b.dataset.mode) { ui.mode = b.dataset.mode; ui.target = MODES[ui.mode].def; return idle(); }
   if ('t' in b.dataset) { ui.target = +b.dataset.t; return idle(); }
-  if (b.dataset.mood) { ui.mood = ui.mood === b.dataset.mood ? null : b.dataset.mood; root.querySelectorAll('[data-mood]').forEach(x => x.classList.toggle('on', x.dataset.mood === ui.mood)); return; }
+  if (b.dataset.mmode) { ui.mode = b.dataset.mmode; ui.mood = ui.take = null; return done(); }
+  if (b.dataset.min) { $('tMin').value = b.dataset.min; return; }
+  for (const key of ['mood', 'take']) if (b.dataset[key]) {
+   ui[key] = ui[key] === b.dataset[key] ? null : b.dataset[key];
+   root.querySelectorAll(`[data-${key}]`).forEach(x => { const on = x.dataset[key] === ui[key]; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return;
+  }
   const act = b.dataset.act, s = cur();
-  if (act === 'start') { audio(); bowl(1); wake(true); save({ mode: ui.mode, target: ui.target, startedAt: Date.now(), pausedAt: null, pausedTotal: 0, belled: false }); running(); }
-  else if (act === 'pause') { if (s.pausedAt) { s.pausedTotal += Date.now() - s.pausedAt; s.pausedAt = null; wake(true); } else { s.pausedAt = Date.now(); wake(false); } save(s); running(); }
-  else if (act === 'finish') { if (!s.pausedAt) s.pausedAt = Date.now(); s.finishing = true; save(s); wake(false); done(); }
-  else if (act === 'back') { s.pausedTotal += Date.now() - s.pausedAt; s.pausedAt = null; s.finishing = false; save(s); wake(true); running(); }
-  else if (act === 'cancel') { save(null); wake(false); idle(); }
+  if (act === 'start') {
+   const book = isBook(ui.mode) ? pickedBook(ui.mode) : null; if (book) lastBook.set(ui.mode, book);
+   const n = { mode: ui.mode, target: ui.target, book, startedAt: Date.now(), pausedAt: null, pausedTotal: 0, belled: false };
+   ui.mood = ui.take = null; audio(); wake(true); save(n); running();
+   if (n.target) startTrack(n, true).then(ok => { if (!ok && cur() === n) bowl(1); }); else bowl(1);
+  }
+  else if (act === 'manual') { ui.manual = true; ui.mood = ui.take = null; done(); }
+  else if (act === 'bell') { audio(); startTrack(s, false); }
+  else if (act === 'pause') togglePause();
+  else if (act === 'finish') { if (!s.pausedAt) s.pausedAt = Date.now(); s.finishing = true; save(s); wake(false); stopTrack(); done(); }
+  else if (act === 'back') { s.pausedTotal += Date.now() - s.pausedAt; s.pausedAt = null; s.finishing = false; save(s); wake(true); startTrack(s, false); running(); }
+  else if (act === 'cancel') { save(null); wake(false); stopTrack(); idle(); }
   else if (act === 'save') {
-   const mins = Math.max(1, Math.round(elapsed(s) / 60000)), started = new Date(s.startedAt), d = ymd(started);
-   const note = ($('tnote').value || '').trim(), book = s.mode === 'meditation' ? null : activeBook(s.mode);
-   const sess = { start: hm(started), minutes: mins }; if (ui.mood) sess.mood = ui.mood; if (note) sess.note = note; if (book) sess.book = book.title;
-   addMinutes(d, s.mode, mins, sess);
-   if (note && book) saveBook(book.id, { notes: [...(book.notes || []), note] });
-   save(null); ui.mood = null;
-   root.innerHTML = `<h3>Saved</h3><div class="sub">${mins} min logged</div>`; setTimeout(idle, 2200);
+   const mins = Math.min(600, Math.round(+$('tMin').value)); if (!(mins >= 1)) { flash('Add the minutes first'); $('tMin').focus(); return; }
+   const mode = s ? s.mode : ui.mode, started = s ? new Date(s.startedAt) : null, d = s ? ymd(started) : S.day;
+   const note = $('tnote').value.trim(), book = isBook(mode) ? pickedBook(mode) : '';
+   if (isBook(mode) && note && !book) { flash('Pick the book for this note'); $('tBook').focus(); return; }
+   const sess = { minutes: mins }; if (started) sess.start = hm(started); if (ui.mood) sess.mood = ui.mood; if (isBook(mode) && ui.take) sess.takeaway = ui.take; if (note) sess.note = note; if (book) sess.book = S.books[book].title;
+   if (book) touchBook(book, mode, note && (ui.take ? `${ui.take}: ${note}` : note));
+   addMinutes(d, mode, mins, sess);
+   save(null); ui.mood = ui.take = null; ui.manual = true;
+   root.innerHTML = `<h3>Saved</h3><div class="sub">${mins} min logged${note && book ? ', note added to ' + esc(S.books[book].title) : ''}</div>`; setTimeout(() => { if (!cur()) idle(); }, 2200);
   }
  });
  function boot() { const s = cur(); if (!s) idle(); else if (s.finishing) done(); else running(); }
- return { boot, preset(mode) { if (!cur()) { ui.mode = mode; ui.target = MODES[mode].def; idle(); } }, refresh() { if (!cur()) idle(); } };
+ return { boot, preset(mode) { if (!cur()) { ui.manual = false; ui.mode = mode; ui.target = MODES[mode].def; idle(); } }, refresh() { const t = $('tNew'); if (!cur() && !ui.manual && (!t || t.hidden)) idle(); } };
 })();
 
 /* ---------- data: db ---------- */

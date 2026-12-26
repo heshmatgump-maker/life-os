@@ -43,6 +43,8 @@ sleep and Strava live and writes them into `logs/`; food is not reachable from t
   db_write ops; send the `app/state` op (`set`, needs `ifVersion` from `db_get app/state`).
 - **Chat ticks:** when they tell you a habit in chat, write it to the app's `logs/<date>` too
   (`merge` into `habits.<id>`), so app and repo agree. The app is the source of truth for manual habits.
+- **Books:** `status` says how they're on it now (`reading` / `listening`), `before` how they already finished it
+  (`read`, `listened`). Session notes are copied into the book's `notes` by the app, with the takeaway type in front.
 
 Chat logging: map loose phrases to habit ids. "read 20" → `tick reading --min 20`;
 "meditated 15" → `tick meditation --min 15`; "did CMA 45" → `tick cma --min 45`;

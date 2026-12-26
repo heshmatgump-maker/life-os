@@ -157,3 +157,16 @@ def test_app_logs_merge_and_export(lifeos):
     st = appsync.export_state(date(2026, 12, 13))
     assert st["plan"]["week_start"] == "2026-12-13" and st["core"] and st["goals"]
     assert appsync.book_id("Man's Search for Meaning") in appsync.export_books()
+
+
+def test_app_is_source_of_truth_for_minutes_and_book_history(lifeos):
+    from lifeos import appsync, ingest, store
+    d = date(2026, 12, 14)
+    ingest.session(d, "reading", 20)
+    doc = {"date": "2026-12-14", "habits": {"reading": {"minutes": 10, "done": True, "sessions": [{"minutes": 5}, {"minutes": 5}]}}}
+    appsync.merge_app_logs([doc])  # one session was undone in the app; two equal ones are both kept
+    r = store.load_log(d)["habits"]["reading"]
+    assert r["minutes"] == 10 and len(r["sessions"]) == 2
+    appsync.merge_app_books([{"title": "Grit", "status": "listening", "before": ["read"], "notes": ["Quote: x"]}])
+    b = next(x for x in store.books() if x["title"] == "Grit")
+    assert b["before"] == ["read"] and b["status"] == "listening" and "Quote: x" in b["notes"]
