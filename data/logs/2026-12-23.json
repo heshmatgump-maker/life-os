@@ -1,11 +1,11 @@
 {
   "date": "2026-12-23",
   "sleep": {
-    "asleep_min": 367,
     "bed": "22:43",
+    "wake": "05:12",
+    "asleep_min": 367,
     "score": 66,
-    "source": "coros",
-    "wake": "05:12"
+    "source": "coros"
   },
   "activities": [
     {
