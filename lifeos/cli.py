@@ -12,6 +12,7 @@
   lifeos review [--week 2026-12-13]
   lifeos brief morning|evening
   lifeos book add|status|note ...
+  lifeos journal [--week 2026-12-20]  # the week's app notes as Markdown for the journal log
   lifeos app-export [--books] [--logs-since 2026-12-01]   # db_write ops for the artifact
 """
 from __future__ import annotations
@@ -119,6 +120,12 @@ def cmd_book(a):
     print("books updated")
 
 
+def cmd_journal(a):
+    from . import journal
+    d = store.parse_date(a.week) if a.week else store.week_start(store.today())
+    print(journal.week_markdown(d), end="")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="lifeos")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -142,6 +149,7 @@ def main(argv=None):
     b.set_defaults(f=cmd_brief)
     ae = sub.add_parser("app-export"); ae.add_argument("--week"); ae.add_argument("--books", action="store_true")
     ae.add_argument("--logs-since"); ae.set_defaults(f=cmd_app_export)
+    jn = sub.add_parser("journal"); jn.add_argument("--week"); jn.set_defaults(f=cmd_journal)
     bk = sub.add_parser("book"); bk.add_argument("action", choices=["add", "status", "note"])
     bk.add_argument("title"); bk.add_argument("--status"); bk.add_argument("--format"); bk.add_argument("--text")
     bk.set_defaults(f=cmd_book)

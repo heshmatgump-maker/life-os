@@ -184,3 +184,27 @@ def test_time_leaks_from_app_to_review(lifeos):
     assert lk["avg_settle_min"] == 20 and lk["avg_lie_in_min"] == 30  # the 14:00 tap is a forgotten one
     appsync.merge_app_logs([{"date": "2026-12-14", "drift": []}])  # undone in the app
     assert store.load_log(date(2026, 12, 14))["drift"] == []
+
+
+def test_journal_week_markdown(lifeos):
+    from lifeos import journal, store
+    log = store.load_log(date(2026, 12, 22))
+    log["reflection"]["morning"] = {"feel": "grateful", "top3": ["work", " ", "swim"], "next": "pack bag"}
+    log["reflection"]["evening"] = {"felt": "tired", "action": "phone out of bedroom"}
+    log["habits"] = {"reading": {"done": True, "sessions": [{"start": "06:10", "book": "Atomic Habits",
+                                                              "mood": "Calm", "note": "make it obvious"}]}}
+    log["drift"] = [{"time": "23:10", "minutes": 25, "cue": "YouTube AI video"}]
+    store.save_log(log)
+    md = journal.week_markdown(date(2026, 12, 24))
+    assert "week of 20 Dec 2026" in md
+    assert "**Tuesday 22 Dec**" in md
+    assert "Top 3: work; swim" in md
+    assert "Note from Atomic Habits (reading, felt calm): make it obvious" in md
+    assert "Phone drift: 25 min, at 23:10, started by: YouTube AI video" in md
+    assert md.index("Morning") < md.index("Phone drift") < md.index("Evening")
+    assert "Monday" not in md  # empty days left out
+
+
+def test_journal_empty_week(lifeos):
+    from lifeos import journal
+    assert "Nothing written in the app" in journal.week_markdown(date(2026, 12, 13))
