@@ -1,0 +1,468 @@
+{
+ "kind": "app_books",
+ "items": [
+  {
+   "before": [],
+   "format": "audio",
+   "status": "queued",
+   "title": "30 Days to Better Boundaries"
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "queued",
+   "title": "30 Days to Rediscover Your Creativity"
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "queued",
+   "title": "30 Days to Thrive with ADHD"
+  },
+  {
+   "before": [
+    "read"
+   ],
+   "finished": "2026-08-18",
+   "format": "read",
+   "started": "2026-06-09",
+   "status": "finished",
+   "title": "A New Earth",
+   "verify": false
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2025-11-01",
+   "format": "audio",
+   "notes": [
+    "Two-minute rule to start a habit.",
+    "Gateway habit: open the CMA book, put on running shoes.",
+    "Make it satisfying: reward right after.",
+    "Atomic habits: activate your senses so you will be aware of your habits and pick the bad habits and do listing for your habits to notice what is wrong and affects your day and triggers another bad habits"
+   ],
+   "started": "2026-12-26",
+   "status": "listening",
+   "title": "Atomic Habits",
+   "verify": false
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "listening",
+   "title": "Attached"
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2026-01-31",
+   "format": "audio",
+   "notes": [
+    "Heart coherence: elevated emotions (gratitude, joy) shift energy."
+   ],
+   "started": "2026-01-09",
+   "status": "finished",
+   "title": "Becoming Supernatural",
+   "verify": false
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "listening",
+   "title": "Born to Disrupt"
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "queued",
+   "title": "Bridge of Clay"
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2026-05-10",
+   "format": "audio",
+   "started": "2026-04-22",
+   "status": "finished",
+   "title": "Daring Greatly",
+   "verify": false
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2026-02-15",
+   "format": "audio",
+   "started": "2026-02-02",
+   "status": "finished",
+   "title": "Deep Work",
+   "verify": false
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "format": "audio",
+   "status": "finished",
+   "title": "Digital Minimalism",
+   "verify": false
+  },
+  {
+   "before": [
+    "read"
+   ],
+   "finished": "2026-02-24",
+   "format": "read",
+   "started": "2026-02-15",
+   "status": "finished",
+   "title": "Dopamine Nation",
+   "verify": false
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "listening",
+   "title": "Envy Enlightened"
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "queued",
+   "title": "Get It Done"
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2026-06-21",
+   "format": "audio",
+   "started": "2026-06-08",
+   "status": "finished",
+   "title": "Good to Great",
+   "verify": false
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2026-01-03",
+   "format": "audio",
+   "started": "2025-12-31",
+   "status": "finished",
+   "title": "Grit",
+   "verify": false
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "listening",
+   "title": "Healing Developmental Trauma"
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "queued",
+   "title": "How to Be an Adult in Relationships"
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "listening",
+   "title": "How to Build Meaningful Relationships Through Conversation"
+  },
+  {
+   "before": [],
+   "format": "read",
+   "status": "queued",
+   "title": "How to Talk to Anyone",
+   "verify": false
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "queued",
+   "title": "How to Train Your Mind"
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2026-03-08",
+   "format": "audio",
+   "started": "2026-03-01",
+   "status": "finished",
+   "title": "How to Win Friends & Influence People",
+   "verify": false
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "queued",
+   "title": "I Will Teach You to Be Rich"
+  },
+  {
+   "before": [
+    "read"
+   ],
+   "finished": "2025-12-25",
+   "format": "read",
+   "status": "finished",
+   "title": "Leaders Eat Last",
+   "verify": false
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2025-12-28",
+   "format": "audio",
+   "notes": [
+    "Smile, say hi, repeat names, compliment, ask open questions.",
+    "Let them, then let me: clarify, apologize, take time to respond."
+   ],
+   "status": "finished",
+   "title": "Let Them Theory",
+   "verify": false
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "listening",
+   "title": "Living Beautifully with Uncertainty and Change"
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "listening",
+   "title": "Lovingkindness"
+  },
+  {
+   "format": "read",
+   "status": "queued",
+   "title": "Make It Stick"
+  },
+  {
+   "format": "read",
+   "notes": [
+    "Meaning = living aligned with my values: now, present, mindful, deep work."
+   ],
+   "started": "2026-11-23",
+   "status": "reading",
+   "title": "Man's Search for Meaning"
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2025-12-16",
+   "format": "audio",
+   "status": "finished",
+   "title": "Mindset",
+   "verify": false
+  },
+  {
+   "before": [
+    "read"
+   ],
+   "finished": "2026-06-08",
+   "format": "read",
+   "started": "2026-04-26",
+   "status": "finished",
+   "title": "Never Split the Difference",
+   "verify": false
+  },
+  {
+   "before": [
+    "read"
+   ],
+   "finished": "2026-02-02",
+   "format": "read",
+   "started": "2025-12-26",
+   "status": "finished",
+   "title": "Outliers",
+   "verify": false
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "listening",
+   "title": "Reinventing Your Life"
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2026-04-20",
+   "format": "audio",
+   "started": "2026-04-13",
+   "status": "finished",
+   "title": "The 5 Love Languages",
+   "verify": false
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "format": "audio",
+   "status": "finished",
+   "title": "The 5 Second Rule"
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2026-03-19",
+   "format": "audio",
+   "notes": [
+    "20/20/20: move, reflect, learn."
+   ],
+   "started": "2026-03-10",
+   "status": "finished",
+   "title": "The 5AM Club",
+   "verify": false
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2025-12-15",
+   "format": "audio",
+   "notes": [
+    "Write the purpose of each activity, even after doing it.",
+    "Door habit: 'here is a happy man going through a door and his purpose is...'",
+    "Make the habits consistent each day, and the point is to grow each day , whatever you feel, do your habits"
+   ],
+   "status": "finished",
+   "title": "The 6 Habits of Growth",
+   "verify": false
+  },
+  {
+   "before": [
+    "read"
+   ],
+   "format": "read",
+   "status": "finished",
+   "title": "The Art of Living",
+   "verify": false
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2026-07-17",
+   "format": "audio",
+   "started": "2026-07-05",
+   "status": "finished",
+   "title": "The Compound Effect",
+   "verify": false
+  },
+  {
+   "format": "read",
+   "status": "queued",
+   "title": "The Hard Thing About Hard Things"
+  },
+  {
+   "before": [],
+   "format": "read",
+   "status": "reading",
+   "title": "The Mountain Is You",
+   "verify": false
+  },
+  {
+   "before": [],
+   "format": "read",
+   "notes": [
+    "Move toward people who believe in you.",
+    "Quiet time is as needed as active time."
+   ],
+   "status": "reading",
+   "title": "The Pivot Year",
+   "verify": false
+  },
+  {
+   "before": [
+    "read"
+   ],
+   "finished": "2025-12-15",
+   "format": "read",
+   "notes": [
+    "Ego lives on drama and pain; presence dissolves it.",
+    "Pain body: put it in the light, don't fight it."
+   ],
+   "status": "finished",
+   "title": "The Power of Now",
+   "verify": false
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2025-11-15",
+   "format": "audio",
+   "status": "finished",
+   "title": "The Psychology of Money",
+   "verify": false
+  },
+  {
+   "before": [],
+   "format": "audio",
+   "status": "queued",
+   "title": "Think Again"
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2026-04-10",
+   "format": "audio",
+   "started": "2026-03-28",
+   "status": "finished",
+   "title": "Think Like a Monk",
+   "verify": false
+  },
+  {
+   "before": [
+    "read"
+   ],
+   "finished": "2026-04-26",
+   "format": "read",
+   "notes": [
+    "Regression to the mean: lower expectations, keep improving what's in my hand."
+   ],
+   "started": "2026-02-25",
+   "status": "finished",
+   "title": "Thinking, Fast and Slow",
+   "verify": false
+  },
+  {
+   "before": [
+    "read"
+   ],
+   "finished": "2026-03-01",
+   "format": "read",
+   "started": "2026-02-02",
+   "status": "finished",
+   "title": "Waking Up (Sam Harris)",
+   "verify": false
+  },
+  {
+   "before": [
+    "listened"
+   ],
+   "finished": "2026-10-23",
+   "format": "audio",
+   "started": "2026-02-02",
+   "status": "finished",
+   "title": "You Are the Placebo",
+   "verify": false
+  },
+  {
+   "format": "read",
+   "status": "queued",
+   "title": "Zero to One"
+  }
+ ]
+}
