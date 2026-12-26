@@ -420,6 +420,7 @@ function bookTags(b) {
  if (isActive(b)) out.push(`<span class="tag ${b.status === 'listening' ? 'done' : 'doing'}">${b.status === 'listening' ? 'Listening' : 'Reading'}${k ? ' again' : ''}</span>`);
  if (b.status === 'finished') out.push(`<span class="tag">${WAY_SAY[k] || 'Finished'}</span>`);
  else out.push(`<span class="tag">${k ? WAY_SAY[k] + ' before' : 'First time'}</span>`);
+ if (b.status === 'finished' && b.finished) out.push(`<span class="tag">${new Date(b.finished + 'T12:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span>`);
  const n = (b.notes || []).length; if (n) out.push(`<span class="tag">${n} ${n === 1 ? 'note' : 'notes'}</span>`);
  return `<div class="tags">${out.join('')}</div>`;
 }
@@ -441,8 +442,11 @@ function renderBooks() {
  const check = all.filter(b => b.verify), known = all.filter(b => !b.verify);
  const fold = (b) => `<details class="book" data-book="${esc(b.id)}" ${openBooks.has(b.id) ? 'open' : ''}><summary><span class="grow"><span class="name">${esc(b.title)}</span>${bookTags(b)}</span></summary>${bookBody(b)}</details>`;
  const group = (st) => known.filter(b => b.status === st);
- root.innerHTML = known.filter(isActive).map(b => `<div class="card"><h2 style="margin-bottom:6px">${esc(b.title)}</h2>${bookTags(b)}${bookBody(b)}<button class="btn" data-finish="${esc(b.id)}">Mark finished</button></div>`).join('') +
+ /* books with a start date are the ones in hand; the rest of the half-finished ones stay folded */
+ const active = known.filter(isActive), other = active.filter(b => !b.started);
+ root.innerHTML = active.filter(b => b.started).map(b => `<div class="card"><h2 style="margin-bottom:6px">${esc(b.title)}</h2>${bookTags(b)}${bookBody(b)}<button class="btn" data-finish="${esc(b.id)}">Mark finished</button></div>`).join('') +
   (check.length ? `<div class="card"><h2>Please check these</h2><div class="sub">I guessed these from your journal. Pick what's true and they move to the right list.</div>${check.map(b => `<div class="row" style="display:block"><div class="name">${esc(b.title)}</div><div class="chips"><button class="chip" data-bset="${esc(b.id)}" data-to="finished" data-way="read">I read it</button><button class="chip" data-bset="${esc(b.id)}" data-to="finished" data-way="listened">I listened to it</button><button class="chip" data-bset="${esc(b.id)}" data-to="queued" data-way="">Not yet</button><button class="chip" data-bset="${esc(b.id)}" data-to="removed">Remove</button></div></div>`).join('')}</div>` : '') +
+  (other.length ? `<div class="card"><h2>Also in progress</h2>${other.map(fold).join('')}</div>` : '') +
   `<div class="card"><h2>Up next</h2>${group('queued').map(fold).join('') || '<p class="sub">Nothing here yet.</p>'}</div>
   <div class="card"><h2>Finished</h2>${group('finished').map(fold).join('') || '<p class="sub">None yet.</p>'}</div>
   <form class="card" id="fBook"><h2>Add a book</h2>
@@ -495,7 +499,7 @@ const MODE_OPTS = [['reading', 'Reading'], ['listening', 'Listening']];
 function touchBook(id, mode, note) {
  const b = S.books[id]; if (!b) return;
  lastBook.set(mode, id);
- if (!isActive(b)) setBookStatus(id, mode);
+ if (!isActive(b)) setBookStatus(id, mode); else if (!b.started) saveBook(id, { started: today() });
  if (note) saveBook(id, { notes: [...(S.books[id].notes || []), note] });
 }
 

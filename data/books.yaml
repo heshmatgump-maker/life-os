@@ -6,15 +6,18 @@ books:
   notes:
   - 'Meaning = living aligned with my values: now, present, mindful, deep work.'
 - title: The 6 Habits of Growth
-  status: listening
+  status: finished
   format: audio
   notes:
   - Write the purpose of each activity, even after doing it.
   - 'Door habit: ''here is a happy man going through a door and his purpose is...'''
   - Make the habits consistent each day, and the point is to grow each day , whatever you feel, do your
     habits
+  finished: '2025-12-15'
+  before:
+  - listened
 - title: Atomic Habits
-  status: queued
+  status: listening
   format: audio
   notes:
   - Two-minute rule to start a habit.
@@ -22,40 +25,66 @@ books:
   - 'Make it satisfying: reward right after.'
   - 'Atomic habits: activate your senses so you will be aware of your habits and pick the bad habits and
     do listing for your habits to notice what is wrong and affects your day and triggers another bad habits'
+  started: '2026-12-26'
+  finished: '2025-11-01'
+  before:
+  - listened
 - title: The Psychology of Money
   status: finished
   format: audio
+  finished: '2025-11-15'
+  before:
+  - listened
 - title: Mindset
   status: finished
   format: audio
+  finished: '2025-12-16'
+  before:
+  - listened
 - title: The Power of Now
   status: finished
-  format: audio
+  format: read
   notes:
   - Ego lives on drama and pain; presence dissolves it.
   - 'Pain body: put it in the light, don''t fight it.'
+  finished: '2025-12-15'
+  before:
+  - read
 - title: Let Them Theory
   status: finished
   format: audio
   notes:
   - Smile, say hi, repeat names, compliment, ask open questions.
   - 'Let them, then let me: clarify, apologize, take time to respond.'
+  finished: '2025-12-28'
+  before:
+  - listened
 - title: The Art of Living
   status: finished
   format: audio
+  verify: true
 - title: Leaders Eat Last
   status: finished
   format: read
+  finished: '2025-12-25'
+  before:
+  - read
 - title: Dopamine Nation
   status: finished
   format: read
-  verify: true
+  started: '2026-02-15'
+  finished: '2026-02-24'
+  before:
+  - read
 - title: Thinking, Fast and Slow
   status: finished
   format: read
-  verify: true
   notes:
   - 'Regression to the mean: lower expectations, keep improving what''s in my hand.'
+  started: '2026-02-25'
+  finished: '2026-04-26'
+  before:
+  - read
 - title: How to Talk to Anyone
   status: finished
   format: read
@@ -63,19 +92,28 @@ books:
 - title: The 5AM Club
   status: finished
   format: audio
-  verify: true
   notes:
   - '20/20/20: move, reflect, learn.'
+  started: '2026-03-10'
+  finished: '2026-03-19'
+  before:
+  - listened
 - title: Becoming Supernatural
   status: finished
   format: audio
-  verify: true
   notes:
   - 'Heart coherence: elevated emotions (gratitude, joy) shift energy.'
+  started: '2026-01-09'
+  finished: '2026-01-31'
+  before:
+  - listened
 - title: Deep Work
   status: finished
   format: audio
-  verify: true
+  started: '2026-02-02'
+  finished: '2026-02-15'
+  before:
+  - listened
 - title: The Mountain Is You
   status: finished
   format: read
@@ -88,44 +126,94 @@ books:
   - Move toward people who believe in you.
   - Quiet time is as needed as active time.
 - title: Outliers
-  status: queued
+  status: finished
   format: read
+  started: '2025-12-26'
+  finished: '2026-02-02'
+  before:
+  - read
 - title: Grit
-  status: queued
-  format: read
+  status: finished
+  format: audio
+  started: '2025-12-31'
+  finished: '2026-01-03'
+  before:
+  - listened
 - title: Waking Up (Sam Harris)
-  status: queued
-  format: audio
+  status: finished
+  format: read
+  started: '2026-02-02'
+  finished: '2026-03-01'
+  before:
+  - read
 - title: How to Win Friends & Influence People
-  status: queued
-  format: read
+  status: finished
+  format: audio
+  started: '2026-03-01'
+  finished: '2026-03-08'
+  before:
+  - listened
 - title: You Are the Placebo
-  status: queued
+  status: finished
   format: audio
+  started: '2026-02-02'
+  finished: '2026-10-23'
+  before:
+  - listened
 - title: Think Like a Monk
-  status: queued
-  format: read
-- title: The Compound Effect
-  status: queued
-  format: read
-- title: Never Split the Difference
-  status: queued
-  format: read
-- title: A New Earth
-  status: queued
-  format: read
-- title: The 5 Love Languages
-  status: queued
+  status: finished
   format: audio
+  started: '2026-03-28'
+  finished: '2026-04-10'
+  before:
+  - listened
+- title: The Compound Effect
+  status: finished
+  format: audio
+  started: '2026-07-05'
+  finished: '2026-07-17'
+  before:
+  - listened
+- title: Never Split the Difference
+  status: finished
+  format: read
+  started: '2026-04-26'
+  finished: '2026-06-08'
+  before:
+  - read
+- title: A New Earth
+  status: finished
+  format: read
+  started: '2026-06-09'
+  finished: '2026-08-18'
+  before:
+  - read
+- title: The 5 Love Languages
+  status: finished
+  format: audio
+  started: '2026-04-13'
+  finished: '2026-04-20'
+  before:
+  - listened
 - title: Good to Great
-  status: queued
-  format: read
+  status: finished
+  format: audio
+  started: '2026-06-08'
+  finished: '2026-06-21'
+  before:
+  - listened
 - title: Daring Greatly
-  status: queued
-  format: read
+  status: finished
+  format: audio
+  started: '2026-04-22'
+  finished: '2026-05-10'
+  before:
+  - listened
 - title: Digital Minimalism
-  status: queued
-  format: read
+  status: finished
+  format: audio
+  before:
+  - listened
 - title: Make It Stick
   status: queued
   format: read
@@ -135,3 +223,76 @@ books:
 - title: Zero to One
   status: queued
   format: read
+- title: How to Be an Adult in Relationships
+  status: queued
+  format: audio
+  before: []
+- title: The 5 Second Rule
+  status: finished
+  format: audio
+  before:
+  - listened
+- title: Lovingkindness
+  status: listening
+  format: audio
+  before: []
+- title: Living Beautifully with Uncertainty and Change
+  status: listening
+  format: audio
+  before: []
+- title: Born to Disrupt
+  status: listening
+  format: audio
+  before: []
+- title: Envy Enlightened
+  status: listening
+  format: audio
+  before: []
+- title: Reinventing Your Life
+  status: listening
+  format: audio
+  before: []
+- title: Healing Developmental Trauma
+  status: listening
+  format: audio
+  before: []
+- title: Attached
+  status: listening
+  format: audio
+  before: []
+- title: How to Build Meaningful Relationships Through Conversation
+  status: listening
+  format: audio
+  before: []
+- title: I Will Teach You to Be Rich
+  status: queued
+  format: audio
+  before: []
+- title: 30 Days to Thrive with ADHD
+  status: queued
+  format: audio
+  before: []
+- title: Bridge of Clay
+  status: queued
+  format: audio
+  before: []
+- title: Get It Done
+  status: queued
+  format: audio
+  before: []
+- title: 30 Days to Rediscover Your Creativity
+  status: queued
+  format: audio
+  before: []
+- title: How to Train Your Mind
+  status: queued
+  format: audio
+  before: []
+- title: 30 Days to Better Boundaries
+  status: queued
+  format: audio
+  before: []
+- title: Think Again
+  status: queued
+  format: audio
+  before: []

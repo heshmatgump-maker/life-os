@@ -126,7 +126,7 @@ def merge_app_books(items: list[dict]) -> int:
                     notes.append(n)
             if notes:
                 b["notes"] = notes
-            for k in ("started", "finished", "before"):
+            for k in ("started", "finished", "before", "format"):
                 if doc.get(k):
                     b[k] = doc[k]
             if doc.get("verify") is False:
