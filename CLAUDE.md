@@ -43,6 +43,9 @@ sleep and Strava live and writes them into `logs/`; food is not reachable from t
   db_write ops; send the `app/state` op (`set`, needs `ifVersion` from `db_get app/state`).
 - **Chat ticks:** when they tell you a habit in chat, write it to the app's `logs/<date>` too
   (`merge` into `habits.<id>`), so app and repo agree. The app is the source of truth for manual habits.
+- **Where time goes** (asked for 26 Dec 2026): `drift` = [{time, minutes, cue}] for phone time that ran on; `bed` =
+  {in, out} on the wake-up day, compared with COROS sleep to get minutes awake in bed. Unscored: never treat it as a
+  failed habit. No entry means not logged, not zero. In the Saturday review, name the top cue and suggest one change to it.
 - **Books:** `status` says how they're on it now (`reading` / `listening`), `before` how they already finished it
   (`read`, `listened`). Session notes are copied into the book's `notes` by the app, with the takeaway type in front.
 

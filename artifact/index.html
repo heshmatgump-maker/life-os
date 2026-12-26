@@ -125,6 +125,7 @@ td.c{font-weight:800}
 
  <section class="view" id="v-today">
   <div class="card"><h2>Core 5</h2><div id="core"></div></div>
+  <div class="card"><h2>Where time goes</h2><div class="sub">No score here. Just notice what happens.</div><div id="leaks"></div></div>
   <div class="card"><h2>This week's focus</h2><div id="focus"></div></div>
   <div class="card"><details><summary>Other habits</summary><div id="others"></div></details></div>
   <div class="card"><h2>Jot a thought</h2>
@@ -313,7 +314,40 @@ function renderHeader() {
 }
 
 /* ---------- today ---------- */
+/* ---------- where time goes ---------- */
+/* drift: [{time, minutes, cue}] on the day it happened. bed: {in, out} sits on the wake-up day, like the watch's sleep. */
+const CUES = ['Opened it for AI', 'Bored', 'Tired', 'Stressed', 'Putting off a task', 'In bed'];
+const drift = (d) => log(d).drift || [];
+const driftMin = (d) => drift(d).reduce((a, x) => a + (x.minutes || 0), 0);
+const gap = (from, to) => { const a = toMin(from), b = toMin(to); if (a == null || b == null) return null; const g = (b - a + 1440) % 1440; return g <= 300 ? g : g >= 1410 ? 0 : null; };
+function bedGaps(d) { const b = log(d).bed || {}, s = log(d).sleep || {}; return { settle: gap(b.in, s.bed), lie: gap(s.wake, b.out) }; }
+const dur = (m) => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + m % 60 + ' min' : ''}` : m + ' min';
+const setBed = (d, patch, msg) => { saveLog(d, { bed: { ...(log(d).bed || {}), ...patch } }); flash(msg); };
+function renderLeaks() {
+ const d = S.day, now = d === today(), list = drift(d), last = list[list.length - 1];
+ const b = log(d).bed || {}, g = bedGaps(d), hour = +hm(new Date()).slice(0, 2), tonight = (log(addDays(d, 1)).bed || {}).in;
+ const night = [g.settle != null ? `${dur(g.settle)} to fall asleep` : '', g.lie != null ? `${dur(g.lie)} in bed after waking` : ''].filter(Boolean).join(' · ');
+ const btns = now ? [hour >= 17 || hour < 5 ? '<button class="chip go" data-bed="in">I\'m in bed now</button>' : '', hour >= 3 && hour < 17 && !b.out ? '<button class="chip go" data-bed="out">I\'m out of bed</button>' : ''].join('') : '';
+ $('leaks').innerHTML = `<div class="row" style="display:block"><div class="name">Lost in the phone</div>
+   <div class="sub">${list.length ? `${dur(driftMin(d))} ${now ? 'today' : 'that day'}` : 'YouTube or scrolling that went longer than you meant'}</div>
+   <div class="chips">${[10, 20, 40, 60].map(m => `<button class="chip" data-drift="${m}">+${m}</button>`).join('')}${last ? '<button class="chip" data-driftundo="1">Undo last</button>' : ''}</div>
+   ${last ? `<div class="sub" style="margin-top:12px">What started the last one${last.time ? ` (${esc(last.time)}, ${dur(last.minutes)})` : ''}?</div><div class="chips">${CUES.map(c => `<button class="chip ${last.cue === c ? 'on' : ''}" data-cue="${c}" aria-pressed="${last.cue === c}">${c}</button>`).join('')}</div>` : ''}</div>
+  <div class="row" style="display:block"><div class="name">Awake in bed</div>
+   <div class="sub">${night || 'Your watch knows when you slept. Add when you got in and out of bed.'}</div>
+   ${btns ? `<div class="chips">${btns}</div>` : ''}${now && tonight ? `<div class="sub" style="margin-top:8px">Tonight: in bed at ${esc(tonight)}</div>` : ''}
+   <div class="pick"><label>Got into bed<input type="time" class="bsel" data-bedt="in" value="${esc(b.in || '')}"></label><label>Got out of bed<input type="time" class="bsel" data-bedt="out" value="${esc(b.out || '')}"></label></div></div>`;
+}
+function weekLeaks(days) {
+ const all = days.flatMap(drift), total = all.reduce((a, x) => a + x.minutes, 0), n = days.filter(d => drift(d).length).length;
+ const mean = (k) => { const v = days.map(d => bedGaps(d)[k]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, x) => a + x, 0) / v.length) : null; };
+ const top = (f) => { const c = {}; all.forEach(x => { const k = f(x); if (k) c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
+ const settle = mean('settle'), lie = mean('lie'); if (!all.length && settle == null && lie == null) return '';
+ const cue = top(x => x.cue), part = top(x => { const h = parseInt(x.time, 10); return isNaN(h) ? null : h < 5 || h >= 21 ? 'late at night' : h < 12 ? 'in the morning' : h < 17 ? 'in the afternoon' : 'in the evening'; });
+ const lines = [cue && cue[1] > 1 && `Most common start: ${esc(cue[0])} (${cue[1]} of ${all.length})`, part && part[1] > 1 && `Most often ${part[0]} (${part[1]} of ${all.length})`].filter(Boolean);
+ return `<div class="card"><h2>Where time went</h2><div class="kpis"><div><b>${all.length ? dur(total) : '–'}</b><span class="sub">phone, ${n} ${n === 1 ? 'day' : 'days'}</span></div><div><b>${settle == null ? '–' : dur(settle)}</b><span class="sub">avg to fall asleep</span></div><div><b>${lie == null ? '–' : dur(lie)}</b><span class="sub">avg in bed after waking</span></div></div>${lines.length ? `<ul class="list">${lines.map(l => `<li>${l}</li>`).join('')}</ul>` : ''}</div>`;
+}
 function renderToday() {
+ renderLeaks();
  const d = S.day, L = log(d);
  $('core').innerHTML = core().map(c => {
   const st = status(d, c.id); let detail = '', ctrl = '';
@@ -395,6 +429,7 @@ function renderWeek() {
    <div class="kpis"><div><b>${fmtMin(bed == null ? null : bed % 1440)}</b><span class="sub">avg bed</span></div><div><b>${fmtMin(wake)}</b><span class="sub">avg wake</span></div><div><b>${prot == null ? '–' : Math.round(prot) + ' g'}</b><span class="sub">avg protein</span></div></div></div>
   <div class="card"><table><thead><tr><th></th>${days.map(d => `<th>${pretty(d).slice(0, 2)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
    <div class="legend"><span><i class="dot full">✓</i>Full goal</span><span><i class="dot part">✓</i>Partly</span><span><i class="dot miss">✕</i>Missed</span><span><i class="dot none">·</i>No data</span></div></div>
+  ${weekLeaks(days)}
   ${foc.length ? `<div class="card"><h2>Focus</h2>${focusHtml}</div>` : ''}
   ${plan().coach_notes && ws === (S.state && S.state.week_start) ? `<div class="card"><h2>Coach notes</h2><p style="margin:0">${esc(plan().coach_notes)}</p></div>` : ''}
   ${notes.length ? `<div class="card"><h2>Session notes</h2><ul class="list">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}`;
@@ -525,6 +560,10 @@ document.addEventListener('click', (e) => {
   addMinutes(d, id, m, { minutes: m, ...(book ? { book: S.books[book].title } : {}) });
  }
  else if (b.dataset.clear) undoLast(d, b.dataset.clear);
+ else if (b.dataset.drift) { saveLog(d, { drift: [...drift(d), { ...(d === today() ? { time: hm(new Date()) } : {}), minutes: +b.dataset.drift }] }); flash('Noticed. That\'s the first step ✓'); }
+ else if (b.dataset.driftundo) { saveLog(d, { drift: drift(d).slice(0, -1) }); flash('Took it back'); }
+ else if (b.dataset.cue) { const l = drift(d), x = l[l.length - 1]; saveLog(d, { drift: [...l.slice(0, -1), { ...x, cue: x.cue === b.dataset.cue ? null : b.dataset.cue }] }); }
+ else if (b.dataset.bed) { const t = hm(new Date()); if (b.dataset.bed === 'in') setBed(+t.slice(0, 2) >= 17 ? addDays(today(), 1) : today(), { in: t }, 'Good night. Phone away now ✓'); else setBed(today(), { out: t }, 'Up and out ✓'); }
  else if (b.dataset.timer) { Timer.preset(b.dataset.timer); location.hash = 'timer'; }
  else if (b.dataset.finish) setBookStatus(b.dataset.finish, 'finished');
  else if (b.dataset.bset) setBookStatus(b.dataset.bset, b.dataset.to, 'way' in b.dataset ? splitWays(b.dataset.way) : undefined);
@@ -532,6 +571,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => {
  const i = e.target, d = S.day;
  if (i.dataset.done) setHabit(d, i.dataset.done, { ...hab(d, i.dataset.done), done: i.checked }, i.checked ? 'Done ✓' : 'Unticked');
+ if (i.dataset.bedt) setBed(d, { [i.dataset.bedt]: i.value || null }, 'Saved ✓');
  if ('rest' in i.dataset) saveLog(d, { rest_day: i.checked });
  if (i.dataset.bstatus) setBookStatus(i.dataset.bstatus, i.value);
  if (i.dataset.bways) saveBook(i.dataset.bways, { before: splitWays(i.value) }, 'Updated ✓');
