@@ -55,7 +55,8 @@ def week_stats(start: date) -> dict:
         h = pool.get(f["id"], f)
         done = sum(habits.focus_amount(lg, h) for lg in logs)
         focus.append({"id": f["id"], "name": f.get("name", f["id"]), "done": done,
-                      "target": f["weekly_target"], "unit": f["unit"]})
+                      "target": f["weekly_target"], "unit": f["unit"],
+                      "slipped": sum(1 for lg in logs if habits.habit_value(lg, f["id"]).get("slipped"))})
 
     sleeps = [lg["sleep"] for lg in logs if lg.get("sleep")]
     acts = [a for lg in logs for a in lg.get("activities", [])]
@@ -168,7 +169,8 @@ def render_markdown(s: dict) -> str:
     if s["focus"]:
         lines += ["## Focus habits", ""]
         for f in s["focus"]:
-            lines.append(f"- {f['name']}: {f['done']:g} / {f['target']} {f['unit']}")
+            lines.append(f"- {f['name']}: {f['done']:g} / {f['target']} {f['unit']}"
+                         + (f", slipped on {f['slipped']}" if f.get("slipped") else ""))
         lines.append("")
     sl = s["sleep"]
     lines += ["## Sleep", "",

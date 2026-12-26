@@ -46,6 +46,8 @@ sleep and Strava live and writes them into `logs/`; food is not reachable from t
 - **Where time goes** (asked for 26 Dec 2026): `drift` = [{time, minutes, cue}] for phone time that ran on; `bed` =
   {in, out} on the wake-up day, compared with COROS sleep to get minutes awake in bed. Unscored: never treat it as a
   failed habit. No entry means not logged, not zero. In the Saturday review, name the top cue and suggest one change to it.
+- **Focus habits counted in days** carry `done` (Kept it) or `slipped`; neither means not marked yet. `no_social` is their own
+  rule since 26 Dec 2026: YouTube 12 min a day (they may change it at weekends) and X closed.
 - **Books:** `status` says how they're on it now (`reading` / `listening`), `before` how they already finished it
   (`read`, `listened`). Session notes are copied into the book's `notes` by the app, with the takeaway type in front.
 

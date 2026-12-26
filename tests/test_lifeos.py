@@ -184,3 +184,12 @@ def test_time_leaks_from_app_to_review(lifeos):
     assert lk["avg_settle_min"] == 20 and lk["avg_lie_in_min"] == 30  # the 14:00 tap is a forgotten one
     appsync.merge_app_logs([{"date": "2026-12-14", "drift": []}])  # undone in the app
     assert store.load_log(date(2026, 12, 14))["drift"] == []
+
+
+def test_slipped_day_is_kept_but_not_counted(lifeos):
+    from lifeos import appsync, habits, store
+    d = date(2026, 12, 14)
+    appsync.merge_app_logs([{"date": "2026-12-14", "habits": {"no_social": {"done": False, "slipped": True}}}])
+    lg = store.load_log(d)
+    assert lg["habits"]["no_social"]["slipped"] is True
+    assert habits.focus_amount(lg, {"id": "no_social", "unit": "days"}) == 0

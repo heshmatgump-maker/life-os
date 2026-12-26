@@ -15,9 +15,9 @@ focus:
   weekly_target: 100
   last_2w_rate: 0.0
 - id: no_social
-  name: No social media / no streaming in bed
+  name: YouTube within my limit, X closed
   unit: days
-  weekly_target: 5
+  weekly_target: 7
   last_2w_rate: 0.0
 milestones:
 - goal: body
@@ -69,7 +69,7 @@ days:
     train: Strength or rest
     work: false
     note: Meal prep, clothes and bags for 5 days, room reset, weekly review 19:00
-coach_notes: 'Wake 06:00 (2/7 on-target last week, holding), bed 22:00. Focus: CMA 5 x 20 min (2-minute version:
-  open the book, 3 quiz questions) and no social media or streaming in bed on 5 days: log out of X, 12-minute YouTube
-  limit, phone charges outside the bedroom from 21:30. Train before 19:00. New Year''s Eve is a night off, not a
-  failure; Friday is the ''never miss twice'' day.'
+coach_notes: 'Your goal this week: wake up early. Target 06:00, bed 22:00, phone charging outside the
+  bedroom from 21:30. Your limits protect it: YouTube 12 minutes a day (you can change it at the weekend), X closed.
+  Mark Kept it or Slipped each evening. One slip is information; never miss twice. CMA stays small: 5 x 20 min
+  (2-minute version: 3 quiz questions). New Year''s Eve is a night off, not a failure.'

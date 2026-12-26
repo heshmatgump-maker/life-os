@@ -74,7 +74,7 @@ def merge_app_logs(items: list[dict]) -> list[str]:
         d = date.fromisoformat(doc["date"])
         log = store.load_log(d)
         for hid, e in (doc.get("habits") or {}).items():
-            if e.get("done") is False and not e.get("minutes"):
+            if e.get("done") is False and not e.get("minutes") and not e.get("slipped"):
                 (log.get("habits") or {}).pop(hid, None)
                 continue
             cur = log.setdefault("habits", {}).get(hid, {})

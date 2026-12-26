@@ -62,7 +62,7 @@ focus_pool:
     weekly_target: 300
     priority: 1
   - id: no_social
-    name: "No social media / no streaming in bed"
+    name: "YouTube within my limit, X closed"
     unit: days
     weekly_target: 6
     priority: 2

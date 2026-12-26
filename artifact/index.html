@@ -372,7 +372,7 @@ function renderToday() {
   const pct = Math.min(100, Math.round(100 * done / (f.weekly_target || 1)));
   const ctrl = p.unit === 'minutes'
    ? `<div class="chips">${[15, 30, 60].map(x => `<button class="chip" data-add="${f.id}" data-m="${x}">+${x}</button>`).join('')}${minutes(d, f.id) ? `<button class="chip" data-clear="${f.id}">Undo last</button>` : ''}</div>`
-   : `<label class="toggle"><input type="checkbox" data-done="${f.id}" ${hab(d, f.id).done ? 'checked' : ''}> Done today</label>`;
+   : `<div class="chips"><button class="chip ${hab(d, f.id).done ? 'on' : ''}" data-kept="${f.id}" aria-pressed="${!!hab(d, f.id).done}">Kept it</button><button class="chip ${hab(d, f.id).slipped ? 'on' : ''}" data-slipped="${f.id}" aria-pressed="${!!hab(d, f.id).slipped}">Slipped</button></div>`;
   return `<div class="row" style="display:block"><div class="name">${esc(f.name)}</div><div class="sub">${done} of ${esc(f.weekly_target)} ${esc(f.unit)} this week</div><div class="bar"><i style="width:${pct}%"></i></div>${ctrl}</div>`;
  }).join('') : '<p class="sub">Claude sets two focus habits every Saturday.</p>';
 
@@ -421,7 +421,7 @@ function renderWeek() {
  const focusHtml = foc.map(f => {
   const p = pool().find(x => x.id === f.id) || f;
   const v = days.reduce((a, x) => a + (p.unit === 'minutes' ? minutes(x, f.id) : (hab(x, f.id).done ? 1 : 0)), 0);
-  return `<div style="margin-top:8px"><div class="name">${esc(f.name)}</div><div class="sub">${v} of ${esc(f.weekly_target)} ${esc(f.unit)}</div><div class="bar"><i style="width:${Math.min(100, 100 * v / (f.weekly_target || 1))}%"></i></div></div>`;
+  return `<div style="margin-top:8px"><div class="name">${esc(f.name)}</div><div class="sub">${v} of ${esc(f.weekly_target)} ${esc(f.unit)}</div><div class="bar"><i style="width:${Math.min(100, 100 * v / (f.weekly_target || 1))}%"></i></div>${p.unit === 'minutes' ? '' : `<table style="margin-top:8px"><thead><tr>${days.map(x => `<th>${pretty(x).slice(0, 2)}</th>`).join('')}</tr></thead><tbody><tr>${days.map(x => { const h = hab(x, f.id), st = h.done ? 'full' : h.slipped ? 'miss' : 'none'; return `<td class="c"><span class="dot ${st}" role="img" aria-label="${SAY[st]}">${MARK[st] || '·'}</span></td>`; }).join('')}</tr></tbody></table>`}</div>`;
  }).join('');
  $('week').innerHTML = `
   <div class="card"><h2>Week of ${esc(pretty(ws))}</h2>
@@ -560,6 +560,8 @@ document.addEventListener('click', (e) => {
   addMinutes(d, id, m, { minutes: m, ...(book ? { book: S.books[book].title } : {}) });
  }
  else if (b.dataset.clear) undoLast(d, b.dataset.clear);
+ else if (b.dataset.kept) { const on = !hab(d, b.dataset.kept).done; setHabit(d, b.dataset.kept, { ...hab(d, b.dataset.kept), done: on, slipped: false }, on ? 'Kept it ✓' : 'Cleared'); }
+ else if (b.dataset.slipped) { const on = !hab(d, b.dataset.slipped).slipped; setHabit(d, b.dataset.slipped, { ...hab(d, b.dataset.slipped), done: false, slipped: on }, on ? 'Noted. Tomorrow is a fresh day' : 'Cleared'); }
  else if (b.dataset.drift) { saveLog(d, { drift: [...drift(d), { ...(d === today() ? { time: hm(new Date()) } : {}), minutes: +b.dataset.drift }] }); flash('Noticed. That\'s the first step ✓'); }
  else if (b.dataset.driftundo) { saveLog(d, { drift: drift(d).slice(0, -1) }); flash('Took it back'); }
  else if (b.dataset.cue) { const l = drift(d), x = l[l.length - 1]; saveLog(d, { drift: [...l.slice(0, -1), { ...x, cue: x.cue === b.dataset.cue ? null : b.dataset.cue }] }); }
