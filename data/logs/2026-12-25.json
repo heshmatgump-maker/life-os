@@ -8,7 +8,11 @@
     "source": "coros"
   },
   "activities": [],
-  "diet": null,
+  "diet": {
+    "kcal": 2541,
+    "protein_g": 132,
+    "source": "fuel"
+  },
   "habits": {},
   "reflection": {
     "morning": null,
@@ -17,7 +21,7 @@
   },
   "rest_day": false,
   "burn": {
-    "active_kcal": 186,
+    "active_kcal": 281,
     "source": "coros"
   }
 }

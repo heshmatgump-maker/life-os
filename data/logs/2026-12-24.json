@@ -18,8 +18,8 @@
     }
   ],
   "diet": {
-    "kcal": 1897,
-    "protein_g": 127,
+    "kcal": 2227,
+    "protein_g": 131,
     "source": "fuel"
   },
   "habits": {},
@@ -30,7 +30,7 @@
   },
   "rest_day": false,
   "burn": {
-    "active_kcal": 822,
+    "active_kcal": 932,
     "source": "coros"
   }
 }

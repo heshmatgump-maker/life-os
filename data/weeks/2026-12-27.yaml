@@ -1,0 +1,75 @@
+week_start: '2026-12-27'
+wake_target: 06:00
+wake_reason: 2/7 on-target wakes last week, holding at 06:00
+bed_by: '22:00'
+core:
+- sleep
+- training
+- meditation
+- reading
+- diet
+focus:
+- id: cma
+  name: CMA study
+  unit: minutes
+  weekly_target: 100
+  last_2w_rate: 0.0
+- id: no_social
+  name: No social media / no streaming in bed
+  unit: days
+  weekly_target: 5
+  last_2w_rate: 0.0
+milestones:
+- goal: body
+  id: body-jan
+  title: 86.5 kg; body composition scan (Mbody) done
+  due: '2027-01-31'
+  overdue: false
+- goal: endurance
+  id: end-jan
+  title: 6 sessions/week for 4 weeks, foot pain free
+  due: '2027-01-31'
+  overdue: false
+- goal: cma
+  id: cma-jan
+  title: Section A finished + 300 quiz questions
+  due: '2027-01-31'
+  overdue: false
+days:
+  sun:
+    date: '2026-12-27'
+    train: Swim 07:15
+    work: office
+    note: 'Start the week from the office; 20 min CMA right after training (2-minute version: 3 quiz questions)'
+  mon:
+    date: '2026-12-28'
+    train: PowerRide cycling (early)
+    work: office
+  tue:
+    date: '2026-12-29'
+    train: Run with team (track, early)
+    work: outside
+    note: Vasco / Malaz
+  wed:
+    date: '2026-12-30'
+    train: Swim 07:15 + strength before 19:00
+    work: office
+  thu:
+    date: '2026-12-31'
+    train: PowerRide cycling (early) + run
+    work: outside
+    note: 'New Year''s Eve: enjoy it. Morning session first; phone charges outside the bedroom when you get home'
+  fri:
+    date: '2027-01-01'
+    train: 'Holiday: long ride or run with friends, start time to suit last night (even 30 easy minutes counts)'
+    work: false
+    note: 'New Year’s Day. Never miss twice: if Thursday ran late, the plan is just a walk and bed by 22:30'
+  sat:
+    date: '2027-01-02'
+    train: Strength or rest
+    work: false
+    note: Meal prep, clothes and bags for 5 days, room reset, weekly review 19:00
+coach_notes: 'Wake 06:00 (2/7 on-target last week, holding), bed 22:00. Focus: CMA 5 x 20 min (2-minute version:
+  open the book, 3 quiz questions) and no social media or streaming in bed on 5 days: log out of X, 12-minute YouTube
+  limit, phone charges outside the bedroom from 21:30. Train before 19:00. New Year''s Eve is a night off, not a
+  failure; Friday is the ''never miss twice'' day.'

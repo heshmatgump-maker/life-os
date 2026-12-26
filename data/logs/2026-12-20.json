@@ -8,7 +8,11 @@
     "source": "coros"
   },
   "activities": [],
-  "diet": null,
+  "diet": {
+    "kcal": 1809,
+    "protein_g": 131,
+    "source": "fuel"
+  },
   "habits": {},
   "reflection": {
     "morning": null,

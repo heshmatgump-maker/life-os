@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-26",
+  "sleep": {
+    "bed": "04:30",
+    "wake": "10:47",
+    "asleep_min": 340,
+    "score": 44,
+    "source": "coros"
+  },
+  "activities": [],
+  "diet": {
+    "kcal": 1144,
+    "protein_g": 98,
+    "source": "fuel"
+  },
+  "habits": {
+    "listening": {
+      "done": true,
+      "minutes": 10,
+      "sessions": [
+        {
+          "book": "The 6 Habits of Growth",
+          "minutes": 10,
+          "mood": "Inspired",
+          "note": "Atomic habits: activate your senses so you will be aware of your habits and pick the bad habits and do listing for your habits to notice what is wrong and affects your day and triggers another bad habits",
+          "start": "17:16"
+        }
+      ]
+    },
+    "meditation": {
+      "done": true,
+      "minutes": 31,
+      "sessions": [
+        {
+          "minutes": 31,
+          "mood": "Inspired",
+          "start": "15:38"
+        }
+      ]
+    },
+    "reading": {
+      "done": true,
+      "minutes": 27,
+      "sessions": [
+        {
+          "book": "Man's Search for Meaning",
+          "minutes": 17,
+          "start": "16:58"
+        }
+      ]
+    }
+  },
+  "reflection": {
+    "morning": {
+      "feel": "I feel grateful for the work I did yasterday for claude, I reached to the climax of my productivity at claude",
+      "next": "",
+      "top3": [
+        "1- meal prep",
+        "2- meditation",
+        "3- finalize the work for 2 hours for the next week."
+      ]
+    },
+    "evening": null,
+    "checkpoints": []
+  },
+  "rest_day": true,
+  "burn": {
+    "active_kcal": 122,
+    "source": "coros"
+  }
+}

@@ -13,7 +13,7 @@
       "start": "19:26",
       "sport": "WeightTraining",
       "minutes": 78,
-      "distance_km": null,
+      "distance_km": 0,
       "source": "strava"
     }
   ],
