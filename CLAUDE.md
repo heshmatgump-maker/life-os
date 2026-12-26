@@ -53,6 +53,22 @@ Chat logging: map loose phrases to habit ids. "read 20" → `tick reading --min 
 "meditated 15" → `tick meditation --min 15`; "did CMA 45" → `tick cma --min 45`;
 "room done" → `tick room`; "rest day" → `lifeos rest`. Confirm in one line what you logged.
 
+## Journal log (asked for 26 Dec 2026)
+Everything they tell Claude about themselves (in any thread) and write in the app goes into one running
+journal, in English, newest week first, so they can go back to it.
+- **Where:** chat sessions write to `/mnt/project-files/journal/journal-log.md` (the live copy). The repo keeps
+  `journal/journal-log.md` as a backup, refreshed every Saturday. If the live copy can't be reached, use the repo
+  copy and say so.
+- **Chat entries:** organize by theme (what works, what faded and why, insights, time leaks, what I want next),
+  under `## Week of <Sunday>` then `### <weekday date>: <topic>`. Write in first person, in their meaning, in
+  clear English (they often dictate in Egyptian Arabic). No advice mixed in; keep Claude's ideas under a separate
+  heading.
+- **App entries:** `lifeos journal --week <Sunday>` prints the week's reflections, check-ins, session notes and
+  phone drift. Tidy the spelling and grammar without changing meaning, add it under that week as
+  `### From the app, week of ...`.
+- **Google Drive:** one Google Doc, "Life OS journal", that is updated, never a new file each week. Its id lives in
+  `config/profile.yaml` `journal.google_doc_id` once created. Replace its content with the latest journal log.
+
 ## How a day is marked (their rules, 23 Dec 2026)
 Thresholds live in `marks` in `config/profile.yaml` and `min_minutes` in `config/habits.yaml`; the app
 (`status()` in `artifact/index.html`) and `lifeos/habits.py` must stay the same. Dark green = full,
@@ -81,7 +97,10 @@ on what is still achievable tonight (2-minute versions). Email it.
 4. Last Saturday of the month: monthly review (roll up 4–5 weekly reviews, update milestone
    `status` in `goals/2027.yaml`, propose next month's milestones).
    Last Saturday of Mar/Jun/Sep/Dec: quarterly review against goals and KPIs; re-plan.
-5. Email them the review summary + next week's plan. Commit.
+5. Journal: add this week's app section (`lifeos journal --week <this Sunday>`) to the journal log, copy the live
+   log to `journal/journal-log.md`, then update the Google Doc (see "Journal log"). If Drive isn't connected,
+   say so in one line of the summary.
+6. Email them the review summary + next week's plan. Commit.
 
 ## Rules
 - Weeks run Sunday to Saturday. Time zone Africa/Cairo.

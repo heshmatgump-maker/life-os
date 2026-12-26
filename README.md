@@ -15,6 +15,7 @@ data/weeks/<sunday>.yaml  auto-generated weekly plan (+ Claude's coach notes)
 data/books.yaml           books: status, format, your key notes
 data/inbox/               connector pulls waiting to be ingested
 reviews/<sunday>.md       weekly reviews
+journal/journal-log.md    running journal in English (chat + app notes), copied weekly to Google Drive
 CLAUDE.md                 coaching playbook every Claude session follows
 ```
 

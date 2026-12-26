@@ -60,3 +60,7 @@ reflection_prompts:
   morning: ["How do I feel?", "Top 3 priorities today", "Next action"]
   evening: ["What I felt", "Where I felt it in my body", "What I needed", "One small action"]
   checkpoint_every_hours: 4   # therapist's 4-hour mood check
+
+journal:                        # running journal log, copied weekly to one Google Doc
+  log: journal/journal-log.md   # live copy: /mnt/project-files/journal/journal-log.md
+  google_doc_id: null           # set once the Doc is created (Google Drive not connected yet)
