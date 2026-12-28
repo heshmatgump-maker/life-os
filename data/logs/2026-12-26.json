@@ -65,7 +65,7 @@
   },
   "rest_day": true,
   "burn": {
-    "active_kcal": 122,
+    "active_kcal": 250,
     "source": "coros"
   }
 }

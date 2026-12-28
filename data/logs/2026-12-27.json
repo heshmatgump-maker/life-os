@@ -1,6 +1,12 @@
 {
   "date": "2026-12-27",
-  "sleep": null,
+  "sleep": {
+    "asleep_min": 508,
+    "bed": "23:23",
+    "score": 87,
+    "source": "coros",
+    "wake": "08:08"
+  },
   "activities": [
     {
       "id": "21488225581",
@@ -12,11 +18,51 @@
     }
   ],
   "diet": {
-    "kcal": 1299,
-    "protein_g": 98,
+    "kcal": 1670,
+    "protein_g": 137,
     "source": "fuel"
   },
-  "habits": {},
+  "habits": {
+    "english": {
+      "done": true
+    },
+    "listening": {
+      "done": true
+    },
+    "meditation": {
+      "done": true,
+      "minutes": 10,
+      "sessions": [
+        {
+          "minutes": 10,
+          "mood": "Inspired",
+          "note": "To add talk to make me aware of my sensation and aware",
+          "start": "23:07"
+        }
+      ]
+    },
+    "mobility": {
+      "done": true
+    },
+    "no_social": {
+      "done": true,
+      "slipped": false
+    },
+    "reading": {
+      "done": true,
+      "minutes": 13,
+      "sessions": [
+        {
+          "book": "The Mountain Is You",
+          "minutes": 13,
+          "mood": "Curious",
+          "note": "Mental health strength can be measured through how you you can carry on from day to day and go through the days chalanges with enough fluidity and reason that we are not stifled or held back by ourselves,  same as physical strength and endurance as we measure of how efficiently the body runs itself",
+          "start": "22:37",
+          "takeaway": "Key idea"
+        }
+      ]
+    }
+  },
   "reflection": {
     "morning": null,
     "evening": null,
