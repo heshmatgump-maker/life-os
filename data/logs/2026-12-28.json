@@ -74,7 +74,15 @@
     }
   },
   "reflection": {
-    "morning": null,
+    "morning": {
+      "feel": "I waked up today remembering of how I can wire my brain to change habits and be in control,  so when I was in bed I said to my self that I need to wake up   go do the food and prepare my stuff, that was more helpful than the 5 sec rules, abd I felt I am more in control",
+      "next": "Build my own environment,  work outside to be productive but don't burn yourself there so you can go again and be within easy habits to do not tha habits that may drain you so you can't do it again",
+      "top3": [
+        "1- focus in work in deep focus, 3 hours deep focus, finish work by 5pm",
+        "2- go to gym.",
+        "3- sleep early"
+      ]
+    },
     "evening": null,
     "checkpoints": []
   },

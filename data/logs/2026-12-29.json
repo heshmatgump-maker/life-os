@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-29",
+  "sleep": null,
+  "activities": [],
+  "diet": {
+    "kcal": 937,
+    "protein_g": 76,
+    "source": "fuel"
+  },
+  "habits": {},
+  "reflection": {
+    "morning": null,
+    "evening": null,
+    "checkpoints": []
+  },
+  "rest_day": false,
+  "burn": {
+    "active_kcal": 117,
+    "source": "coros"
+  }
+}
