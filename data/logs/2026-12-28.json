@@ -26,11 +26,53 @@
     }
   ],
   "diet": {
-    "kcal": 1338,
-    "protein_g": 110,
+    "kcal": 1642,
+    "protein_g": 126,
     "source": "fuel"
   },
-  "habits": {},
+  "habits": {
+    "english": {
+      "done": true
+    },
+    "italian": {
+      "done": true
+    },
+    "listening": {
+      "done": true
+    },
+    "meditation": {
+      "done": true,
+      "minutes": 10,
+      "sessions": [
+        {
+          "minutes": 10,
+          "mood": "Calm",
+          "start": "23:18"
+        }
+      ]
+    },
+    "mobility": {
+      "done": true
+    },
+    "no_social": {
+      "done": false,
+      "slipped": true
+    },
+    "reading": {
+      "done": true,
+      "minutes": 19,
+      "sessions": [
+        {
+          "book": "The Mountain Is You",
+          "minutes": 19,
+          "mood": "Inspired",
+          "note": "Happiness is not what you need to seek, Happiness is not the soultion, think of the source of happiness that may make you happy,  money, marriage,  travel?\nWhat will happen when you acquire them ?\nYou will get back to your baseline, your inner self.\nSo you need to make peace with yourself first, and that comes by letting yourself be itself and connect with itself.\nIt's like a wate in a lake , you make it quite by not doing effort to through stone in it, but rather by giving it the space to be not interrupted.",
+          "start": "22:26",
+          "takeaway": "Key idea"
+        }
+      ]
+    }
+  },
   "reflection": {
     "morning": null,
     "evening": null,
