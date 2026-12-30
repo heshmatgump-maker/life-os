@@ -1,13 +1,40 @@
 {
   "date": "2026-12-29",
-  "sleep": null,
+  "sleep": {
+    "asleep_min": 450,
+    "bed": "21:52",
+    "score": 70,
+    "source": "coros",
+    "wake": "07:00"
+  },
   "activities": [],
   "diet": {
-    "kcal": 937,
-    "protein_g": 76,
+    "kcal": 1533,
+    "protein_g": 130,
     "source": "fuel"
   },
-  "habits": {},
+  "habits": {
+    "meditation": {
+      "done": true,
+      "minutes": 5,
+      "sessions": [
+        {
+          "minutes": 5,
+          "start": "23:32"
+        }
+      ]
+    },
+    "reading": {
+      "done": true,
+      "minutes": 10,
+      "sessions": [
+        {
+          "book": "The Mountain Is You",
+          "minutes": 10
+        }
+      ]
+    }
+  },
   "reflection": {
     "morning": null,
     "evening": null,
