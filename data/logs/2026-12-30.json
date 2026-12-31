@@ -1,6 +1,12 @@
 {
   "date": "2026-12-30",
-  "sleep": null,
+  "sleep": {
+    "bed": "00:02",
+    "wake": "06:22",
+    "asleep_min": 377,
+    "score": 72,
+    "source": "coros"
+  },
   "activities": [
     {
       "id": "21517968316",
@@ -12,8 +18,8 @@
     }
   ],
   "diet": {
-    "kcal": 847,
-    "protein_g": 45,
+    "kcal": 987,
+    "protein_g": 68,
     "source": "fuel"
   },
   "habits": {},
@@ -24,7 +30,7 @@
   },
   "rest_day": false,
   "burn": {
-    "active_kcal": 496,
+    "active_kcal": 724,
     "source": "coros"
   }
 }
