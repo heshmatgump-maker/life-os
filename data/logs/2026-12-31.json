@@ -1,13 +1,50 @@
 {
   "date": "2026-12-31",
-  "sleep": null,
+  "sleep": {
+    "asleep_min": 556,
+    "bed": "23:38",
+    "score": 77,
+    "source": "coros",
+    "wake": "10:03"
+  },
   "activities": [],
   "diet": null,
-  "habits": {},
+  "habits": {
+    "meditation": {
+      "done": true,
+      "minutes": 40,
+      "sessions": [
+        {
+          "minutes": 20
+        },
+        {
+          "minutes": 10
+        },
+        {
+          "minutes": 10
+        }
+      ]
+    },
+    "reading": {
+      "done": true,
+      "minutes": 5,
+      "sessions": [
+        {
+          "book": "The Mountain Is You",
+          "minutes": 5
+        }
+      ]
+    }
+  },
   "reflection": {
     "morning": null,
     "evening": null,
-    "checkpoints": []
+    "checkpoints": [
+      {
+        "feel": "I am human with a soul,  and a soul in a human body, I neer empathy to myself and compation and",
+        "time": "21:48"
+      }
+    ]
   },
   "rest_day": false,
   "burn": {
