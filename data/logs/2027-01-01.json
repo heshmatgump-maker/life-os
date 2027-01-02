@@ -1,9 +1,38 @@
 {
   "date": "2027-01-01",
-  "sleep": null,
+  "sleep": {
+    "asleep_min": 217,
+    "bed": "05:48",
+    "score": 41,
+    "source": "coros",
+    "wake": "09:50"
+  },
   "activities": [],
   "diet": null,
-  "habits": {},
+  "habits": {
+    "meditation": {
+      "done": true,
+      "minutes": 11,
+      "sessions": [
+        {
+          "minutes": 11,
+          "mood": "Calm",
+          "note": "Mediation seating and bowing my hands helps me more to unwind and rest my attention to my hands toutching each other",
+          "start": "23:41"
+        }
+      ]
+    },
+    "reading": {
+      "done": true,
+      "minutes": 10,
+      "sessions": [
+        {
+          "book": "Man's Search for Meaning",
+          "minutes": 10
+        }
+      ]
+    }
+  },
   "reflection": {
     "morning": null,
     "evening": null,
